@@ -1,0 +1,84 @@
+name: VSM Landing CI/CD
+
+on:
+  push:
+    branches: [production]
+  pull_request:
+    branches: [production]
+  workflow_dispatch:
+
+concurrency:
+  group: vsm-landing-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  SITE_URL: https://vsm.faberinfinite.com
+
+jobs:
+  # 1. BUILD — the site builds and the Docker image builds
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Build site
+        env:
+          VITE_SITE_URL: ${{ env.SITE_URL }}
+          VITE_APP_URL: https://app.vsm.faberinfinite.com
+        run: |
+          npm ci
+          npm run build
+
+      - name: Verify Dockerfile builds
+        run: docker build -t vsm-landing-check .
+
+  # 2. DEPLOY — SSH to the VPS and run the deploy script (production pushes only)
+  deploy:
+    name: Deploy to VPS
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.ref == 'refs/heads/production' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    steps:
+      - name: Deploy vsm.faberinfinite.com
+        uses: nick-fields/retry@v3
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        with:
+          timeout_minutes: 10
+          max_attempts: 3
+          retry_wait_seconds: 20
+          command: |
+            set -euo pipefail
+            KEY_FILE="$(mktemp)"
+            trap 'rm -f "$KEY_FILE"' EXIT
+            printf '%s\n' "$VPS_SSH_KEY" > "$KEY_FILE"
+            chmod 600 "$KEY_FILE"
+            ssh -i "$KEY_FILE" \
+              -o StrictHostKeyChecking=no \
+              -o UserKnownHostsFile=/dev/null \
+              -o ConnectTimeout=60 \
+              -o ServerAliveInterval=15 \
+              -o ServerAliveCountMax=4 \
+              "$VPS_USER@$VPS_HOST" \
+              'bash /root/apps/vsm-landing/deploy/deploy.sh'
+
+  # 3. HEALTH CHECK — the live site answers 200
+  health-check:
+    name: Health Check
+    runs-on: ubuntu-latest
+    needs: deploy
+    steps:
+      - name: Check homepage
+        run: |
+          sleep 10
+          STATUS=$(curl -fsS --retry 6 --retry-all-errors --retry-connrefused --retry-delay 10 --connect-timeout 15 --max-time 30 -o /dev/null -w "%{http_code}" "$SITE_URL")
+          echo "status: $STATUS"
+          [ "$STATUS" = "200" ] || { echo "::error::$SITE_URL returned $STATUS"; exit 1; }

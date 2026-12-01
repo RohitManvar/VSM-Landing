@@ -1,0 +1,28 @@
+# VSM 4.0 landing page — static site served by nginx.
+# Runs on the same VPS as LFD Cloud as its own isolated compose project.
+#
+#   docker compose -p vsm-landing up -d --build     → http://127.0.0.1:3120
+#
+# Build-time values come from .env.prod (optional; see .env.example) via
+#   docker compose --env-file .env.prod ...
+name: vsm-landing
+
+services:
+  web:
+    build:
+      context: .
+      args:
+        VITE_SITE_URL: ${VITE_SITE_URL:-https://vsm.faberinfinite.com}
+        VITE_APP_URL: ${VITE_APP_URL:-https://app.vsm.faberinfinite.com}
+        VITE_LEADS_URL: ${VITE_LEADS_URL:-}
+        VITE_SALES_EMAIL: ${VITE_SALES_EMAIL:-}
+    restart: unless-stopped
+    # Host-only bind; host nginx proxies vsm.faberinfinite.com here.
+    # 3000 = lfd-studio, 3100 = lfdcloud, 3110 = vsm4 app, 3120 = this site.
+    ports:
+      - "127.0.0.1:3120:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

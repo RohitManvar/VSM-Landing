@@ -1,0 +1,13 @@
+node_modules
+dist
+.git
+.github
+.claude
+recordings
+logo
+logo-black
+deploy
+*.bat
+.env
+.env.*
+!.env.example
