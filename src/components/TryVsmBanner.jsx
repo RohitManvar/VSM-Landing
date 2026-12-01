@@ -12,7 +12,7 @@ export const TryVsmBanner = ({ onOpenTrial }) => {
 
         <ScrollReveal direction="up" duration={600}>
           {/* Rounded "Try VSM 4.0 today" Card (Exact ChatGPT Reference) */}
-          <div className="rounded-3xl bg-[#F9F9FB] dark:bg-[#151515] border border-neutral-200/80 dark:border-neutral-800/80 py-10 sm:py-16 px-6 sm:px-14 flex flex-col sm:flex-row sm:items-center justify-between gap-6 transition-all duration-200 text-left">
+          <div className="rounded-3xl bg-[#F9F9FB] dark:bg-[#151515] border border-neutral-200/80 dark:border-neutral-800/80 py-10 sm:py-16 px-6 sm:px-14 flex flex-col sm:flex-row sm:items-center justify-between gap-6 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg text-left">
             
             {/* Left Headline */}
             <div>
@@ -25,10 +25,10 @@ export const TryVsmBanner = ({ onOpenTrial }) => {
             <div className="shrink-0">
               <button
                 onClick={() => onOpenTrial({ mode: 'trial' })}
-                className="px-7 py-3.5 rounded-full text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-all duration-150 cursor-pointer shadow-xs active:scale-98 bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200"
+                className="group px-7 py-3.5 rounded-full text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-all duration-150 cursor-pointer shadow-xs active:scale-98 bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200"
               >
                 <span>Start free trial</span>
-                <ChevronRight className="w-4 h-4" />
+                <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform duration-200" />
               </button>
             </div>
 

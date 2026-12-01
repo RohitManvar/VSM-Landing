@@ -240,7 +240,7 @@ export const ProductWorkflowSection = ({ onOpenTrial }) => {
                 {activeWorkflow === 'csm' && (
                   <div className="w-full h-full animate-in fade-in zoom-in-98 duration-200 relative group">
                     <img 
-                      src="/assets/vsm-csm-preview.png" 
+                      src="/assets/vsm-csm-preview.webp" 
                       alt="Current State Map" 
                       className="w-full h-auto object-cover object-top max-h-[520px]"
                     />
@@ -255,7 +255,7 @@ export const ProductWorkflowSection = ({ onOpenTrial }) => {
                 {activeWorkflow === 'smart-improve' && (
                   <div className="w-full h-full animate-in fade-in zoom-in-98 duration-200 relative group">
                     <img 
-                      src="/assets/vsm-smart-improve-preview.png" 
+                      src="/assets/vsm-smart-improve-preview.webp" 
                       alt="Smart Improve FSPlanner Engine" 
                       className="w-full h-auto object-cover object-top max-h-[520px]"
                     />
@@ -270,7 +270,7 @@ export const ProductWorkflowSection = ({ onOpenTrial }) => {
                 {activeWorkflow === 'fsm' && (
                   <div className="w-full h-full animate-in fade-in zoom-in-98 duration-200 relative group">
                     <img 
-                      src="/assets/vsm-fsm-preview.png" 
+                      src="/assets/vsm-fsm-preview.webp" 
                       alt="Future State Map" 
                       className="w-full h-auto object-cover object-top max-h-[520px]"
                     />

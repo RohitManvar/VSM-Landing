@@ -372,6 +372,13 @@ export const Navbar = ({ onOpenTrial, onOpenDemo, onNavigatePricing, onNavigateH
                 <div className="w-[220px] rounded-2xl p-2.5 border border-neutral-200/90 dark:border-neutral-800/90 bg-white/95 dark:bg-[#1A1A1A]/95 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.12)] dark:shadow-[0_25px_60px_rgba(0,0,0,0.6)] text-left">
                   <div className="space-y-0.5 text-[13px] font-sans">
                     <a 
+                      href="#why-vsm" 
+                      onClick={() => setActiveDropdown(null)}
+                      className="block px-3 py-1.5 rounded-lg text-neutral-800 dark:text-neutral-200 hover:text-black dark:hover:text-white hover:bg-neutral-100/80 dark:hover:bg-neutral-800/80 transition-colors"
+                    >
+                      Why Value Stream Mapping
+                    </a>
+                    <a 
                       href="#product-showcase" 
                       onClick={() => setActiveDropdown(null)}
                       className="block px-3 py-1.5 rounded-lg text-neutral-800 dark:text-neutral-200 hover:text-black dark:hover:text-white hover:bg-neutral-100/80 dark:hover:bg-neutral-800/80 transition-colors"
@@ -501,6 +508,7 @@ export const Navbar = ({ onOpenTrial, onOpenDemo, onNavigatePricing, onNavigateH
             { href: '#smart-improve', label: 'Smart Improve (FSPlanner)', onClick: goToSection('smart-improve') },
             { href: '#fsm', label: 'Future State Map', onClick: goToSection('fsm') },
             { href: '#features', label: 'Features', onClick: goToSection('features') },
+            { href: '#why-vsm', label: 'Why VSM', onClick: () => setMobileMenuOpen(false) },
             {
               href: '#product-showcase',
               label: 'Learn',

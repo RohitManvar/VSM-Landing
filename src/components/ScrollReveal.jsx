@@ -20,20 +20,14 @@ export const ScrollReveal = ({
 
     // Immediately show if already in viewport on mount
     const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight + 100 && rect.bottom > -100) {
+    if (rect.top < window.innerHeight + 60 && rect.bottom > -60) {
       setIsVisible(true);
       return;
     }
 
-    // Safety fallback: reveal after 600ms so content is never stuck invisible
-    const safetyTimer = setTimeout(() => {
-      setIsVisible(true);
-    }, 600);
-
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) {
+    if (prefersReducedMotion || typeof IntersectionObserver === 'undefined') {
       setIsVisible(true);
-      clearTimeout(safetyTimer);
       return;
     }
 
@@ -41,35 +35,33 @@ export const ScrollReveal = ({
       ([entry]) => {
         if (entry.isIntersecting) {
           setIsVisible(true);
-          clearTimeout(safetyTimer);
           observer.unobserve(entry.target);
         }
       },
       {
         threshold,
-        rootMargin: '0px 0px 50px 0px',
+        rootMargin: '0px 0px -30px 0px',
       }
     );
 
     observer.observe(el);
 
     return () => {
-      clearTimeout(safetyTimer);
-      observer.unobserve(el);
+      observer.disconnect();
     };
   }, [threshold]);
 
   const getTransform = () => {
-    if (isVisible) return 'translate3d(0, 0, 0)';
-    if (direction === 'up') return 'translate3d(0, 20px, 0)';
-    if (direction === 'down') return 'translate3d(0, -20px, 0)';
-    return 'none';
+    if (isVisible) return 'translate3d(0, 0, 0) scale(1)';
+    if (direction === 'up') return 'translate3d(0, 24px, 0) scale(0.985)';
+    if (direction === 'down') return 'translate3d(0, -24px, 0) scale(0.985)';
+    return 'scale(0.985)';
   };
 
   return (
     <div
       ref={elementRef}
-      className={`transition-all ease-out ${className}`}
+      className={`transition-[opacity,transform] ease-[cubic-bezier(0.22,1,0.36,1)] ${className}`}
       style={{
         opacity: isVisible ? 1 : 0,
         transform: getTransform(),

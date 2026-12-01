@@ -319,7 +319,7 @@ export const Hero = ({ onOpenTrial }) => {
                 {activeTab === 'csm' && (
                   <div className="w-full h-full animate-in fade-in zoom-in-98 duration-200 relative group">
                     <img 
-                      src="/assets/vsm-csm-preview.png" 
+                      src="/assets/vsm-csm-preview.webp" 
                       alt="Map: Current State Map" 
                       className="w-full h-full object-cover object-top"
                     />
@@ -335,7 +335,7 @@ export const Hero = ({ onOpenTrial }) => {
                 {activeTab === 'smart-improve' && (
                   <div className="w-full h-full animate-in fade-in zoom-in-98 duration-200 relative group">
                     <img 
-                      src="/assets/vsm-smart-improve-preview.png" 
+                      src="/assets/vsm-smart-improve-preview.webp" 
                       alt="Analyze: Smart Improve FSPlanner Engine" 
                       className="w-full h-full object-cover object-top"
                     />
@@ -351,7 +351,7 @@ export const Hero = ({ onOpenTrial }) => {
                 {activeTab === 'fsm' && (
                   <div className="w-full h-full animate-in fade-in zoom-in-98 duration-200 relative group">
                     <img 
-                      src="/assets/vsm-fsm-preview.png" 
+                      src="/assets/vsm-fsm-preview.webp" 
                       alt="Improve: Future State Map" 
                       className="w-full h-full object-cover object-top"
                     />

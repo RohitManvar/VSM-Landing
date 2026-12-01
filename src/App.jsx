@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { PlansPricingBanner } from './components/PlansPricingBanner';
+import { WhyVsmSection } from './components/WhyVsmSection';
 import { SecuritySection } from './components/SecuritySection';
 import { MadeForSection } from './components/MadeForSection';
 import { PricingSection } from './components/PricingSection';
@@ -128,6 +129,9 @@ export function App() {
         {/* 2. 3D scroll story: glass intro → hero → CSM / Improve / FSM → feature cards */}
         <ScrollStory key="landing" story={STORIES.landing} onOpenTrial={handleOpenTrial} onIntroChange={setIntroActive} />
 
+        {/* 3. Why Value Stream Mapping: benefits of the Lean method itself (#why-vsm anchor) */}
+        <WhyVsmSection onOpenTrial={handleOpenTrial} />
+
         {/* 4. Rounded Banner Card: "Plans and pricing" (with "Learn more >" linking to #pricing) */}
         <PlansPricingBanner 
           onOpenTrial={handleOpenTrial} 
@@ -141,12 +145,10 @@ export function App() {
         {/* 6. Who it's for: "Made for the people who improve flow" (audiences + real screens) */}
         <MadeForSection />
 
-        {/* 7. Comprehensive Plans & Pricing Table (#pricing anchor) */}
-        <div id="pricing">
-          <PricingSection 
-            onOpenTrial={handleOpenTrial} 
-          />
-        </div>
+        {/* 7. Comprehensive Plans & Pricing Table (#pricing anchor is on its <section>) */}
+        <PricingSection
+          onOpenTrial={handleOpenTrial}
+        />
 
         {/* 8. Pre-Footer Banner Card: Footnote + "Try VSM 4.0 today"  */}
         <TryVsmBanner

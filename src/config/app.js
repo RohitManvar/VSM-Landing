@@ -6,7 +6,12 @@ export const APP_LOGIN_URL = `${APP_URL}/login`;
 // Self-serve free trial sign-up (creates the account + organization after email verification).
 export const APP_SIGNUP_URL = `${APP_URL}/register`;
 
-// Where "Book a demo" / "Contact sales" requests go. Set VITE_SALES_EMAIL to receive them by email.
+// "Book a demo" / "Contact sales" requests are POSTed to the app's backend, which
+// saves them and emails the sales team. Defaults to the app's /api/leads; set
+// VITE_LEADS_URL if the API lives elsewhere. The landing page's origin must be in
+// the backend's CORS_ORIGINS.
+export const LEADS_API_URL = (import.meta.env.VITE_LEADS_URL || `${APP_URL}/api/leads`);
+// Shown as a fallback contact if the request can't be sent.
 export const SALES_EMAIL = import.meta.env.VITE_SALES_EMAIL || '';
 export const COMPANY_URL = 'https://faberinfinite.com';
 

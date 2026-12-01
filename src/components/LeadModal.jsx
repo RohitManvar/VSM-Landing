@@ -1,19 +1,21 @@
 import React, { useEffect, useState } from 'react';
 import { X, CheckCircle2, ArrowRight, ArrowUpRight, Sparkles, Building, Mail, User } from 'lucide-react';
-import { APP_SIGNUP_URL, SALES_EMAIL, COMPANY_URL } from '../config/app';
+import { APP_SIGNUP_URL, SALES_EMAIL, LEADS_API_URL } from '../config/app';
 
 // "Book a demo" / "Contact sales" request. Trials don't come here: they go
 // straight to the app's self-serve sign-up (see config/app.js).
-// There is no backend behind this page, so the request is handed to the
-// visitor's email app (VITE_SALES_EMAIL) — nothing is claimed as sent until
-// they press send there.
+// The request is POSTed to the app's /api/leads, which stores it and emails
+// the sales team. It is only shown as sent once the server has accepted it.
 export const LeadModal = ({ isOpen, onClose, initialData = {} }) => {
   const [fullName, setFullName] = useState('');
   const [workEmail, setWorkEmail] = useState('');
   const [companyName, setCompanyName] = useState('');
   const [role, setRole] = useState('Industrial Engineer');
   const [message, setMessage] = useState('');
+  const [website, setWebsite] = useState(''); // honeypot, hidden from people
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -26,28 +28,41 @@ export const LeadModal = ({ isOpen, onClose, initialData = {} }) => {
 
   const plan = initialData.plan && initialData.plan !== 'Trial' ? initialData.plan : null;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (SALES_EMAIL) {
-      const subject = `VSM 4.0 demo request — ${companyName}`;
-      const body = [
-        `Name: ${fullName}`,
-        `Email: ${workEmail}`,
-        `Company / plant: ${companyName}`,
-        `Role: ${role}`,
-        plan ? `Interested in: ${plan} plan` : null,
-        '',
-        message,
-      ].filter((l) => l !== null).join('\n');
-      window.location.href = `mailto:${SALES_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    } else {
-      window.open(COMPANY_URL, '_blank', 'noopener');
+    if (sending) return;
+    setSending(true);
+    setError('');
+    try {
+      const res = await fetch(LEADS_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          full_name: fullName,
+          email: workEmail,
+          company: companyName,
+          role,
+          plan: plan || null,
+          message: message || null,
+          source: window.location.pathname + window.location.hash,
+          website: website || null,
+        }),
+      });
+      if (res.status === 429) throw new Error('Too many requests. Please wait a minute and try again.');
+      if (res.status === 422) throw new Error('Please check your details: the email address looks invalid.');
+      if (!res.ok) throw new Error('We could not send your request.');
+      setSubmitted(true);
+    } catch (err) {
+      const base = err instanceof TypeError ? 'We could not reach our server.' : err.message;
+      setError(SALES_EMAIL ? `${base} You can also email us at ${SALES_EMAIL}.` : base);
+    } finally {
+      setSending(false);
     }
-    setSubmitted(true);
   };
 
   const handleClose = () => {
     setSubmitted(false);
+    setError('');
     onClose();
   };
 
@@ -79,11 +94,9 @@ export const LeadModal = ({ isOpen, onClose, initialData = {} }) => {
             <div className="w-14 h-14 bg-emerald-50 text-emerald-600 rounded-2xl border border-emerald-200 flex items-center justify-center mx-auto mb-4">
               <CheckCircle2 className="w-8 h-8" />
             </div>
-            <h3 className="text-2xl font-extrabold text-slate-900 tracking-tight">Almost done</h3>
+            <h3 className="text-2xl font-extrabold text-slate-900 tracking-tight">Request received</h3>
             <p className="mt-2 text-sm text-slate-600 leading-relaxed max-w-sm mx-auto">
-              {SALES_EMAIL
-                ? <>Your email app has opened with the request to <strong>{SALES_EMAIL}</strong>. Press send there and our team will get back to you.</>
-                : <>We opened the Faber Infinite website in a new tab. Use its contact page to reach our team about a VSM 4.0 demo.</>}
+              Thanks, {fullName.split(' ')[0] || 'there'}. Our team will reply to <strong>{workEmail}</strong> within one business day.
             </p>
             <div className="mt-6 pt-6 border-t border-slate-100 space-y-3">
               <a
@@ -113,6 +126,12 @@ export const LeadModal = ({ isOpen, onClose, initialData = {} }) => {
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
+              {/* Honeypot: off-screen and skipped by keyboard and screen readers. */}
+              <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }}>
+                <label htmlFor="lm-website">Website</label>
+                <input id="lm-website" type="text" tabIndex={-1} autoComplete="off" value={website}
+                  onChange={(e) => setWebsite(e.target.value)} />
+              </div>
               <div>
                 <label htmlFor="lm-name" className="block text-xs font-medium text-slate-700 mb-1">Full name</label>
                 <div className="relative">
@@ -161,9 +180,12 @@ export const LeadModal = ({ isOpen, onClose, initialData = {} }) => {
               </div>
 
               <div className="pt-2">
-                <button type="submit"
-                  className="w-full py-3.5 px-4 bg-black hover:bg-neutral-800 active:scale-98 text-white rounded-full font-semibold text-sm shadow-sm hover:shadow transition-all flex items-center justify-center gap-2 cursor-pointer">
-                  <span>{SALES_EMAIL ? 'Send request' : 'Contact our team'}</span>
+                {error && (
+                  <p role="alert" className="mb-3 text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5">{error}</p>
+                )}
+                <button type="submit" disabled={sending}
+                  className="w-full py-3.5 px-4 bg-black hover:bg-neutral-800 active:scale-98 text-white rounded-full font-semibold text-sm shadow-sm hover:shadow transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-wait">
+                  <span>{sending ? 'Sending…' : 'Send request'}</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
                 <p className="mt-3 text-center text-xs text-slate-500">

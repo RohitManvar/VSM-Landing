@@ -70,7 +70,7 @@ export const MEANING_ONE = [
 export const MEANING_TWO = [
   {
     key: 'csm',
-    image: '/assets/vsm-csm-preview.png', // real app screen shown on the landing page
+    image: '/assets/vsm-csm-preview.webp', // real app screen shown on the landing page
     node: 0,
     word: 'CSM',
     color: '#06b6d4',
@@ -80,7 +80,7 @@ export const MEANING_TWO = [
   },
   {
     key: 'improve',
-    image: '/assets/vsm-smart-improve-preview.png', // real app screen shown on the landing page
+    image: '/assets/vsm-smart-improve-preview.webp', // real app screen shown on the landing page
     node: 1,
     word: 'Improve',
     color: '#f97316',
@@ -90,7 +90,7 @@ export const MEANING_TWO = [
   },
   {
     key: 'fsm',
-    image: '/assets/vsm-fsm-preview.png', // real app screen shown on the landing page
+    image: '/assets/vsm-fsm-preview.webp', // real app screen shown on the landing page
     node: 2,
     word: 'FSM',
     color: '#8b5cf6',

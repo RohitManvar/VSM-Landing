@@ -90,14 +90,14 @@ function Lightbox({ item, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 sm:p-10"
+      className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 sm:p-10 animate-in fade-in duration-200"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={`${item.screen} in VSM 4.0`}
     >
       <div
-        className="relative w-full max-w-6xl rounded-2xl bg-white dark:bg-[#141414] overflow-hidden shadow-2xl"
+        className="relative w-full max-w-6xl rounded-2xl bg-white dark:bg-[#141414] overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b border-neutral-200 dark:border-neutral-800">
@@ -149,7 +149,7 @@ export const MadeForSection = () => {
             const Icon = a.icon;
             return (
               <ScrollReveal key={a.id} direction="up" delay={i * 80} duration={600}>
-                <article className="h-full flex flex-col rounded-3xl bg-[#F9F9FB] dark:bg-[#151515] border border-neutral-200/80 dark:border-neutral-800/80 p-6 sm:p-8">
+                <article className="h-full flex flex-col rounded-3xl bg-[#F9F9FB] dark:bg-[#151515] border border-neutral-200/80 dark:border-neutral-800/80 p-6 sm:p-8 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
                   <div className="flex items-center gap-3">
                     <span className="w-10 h-10 rounded-xl bg-white dark:bg-[#1F1F1F] border border-neutral-200 dark:border-neutral-800 flex items-center justify-center">
                       <Icon className="w-5 h-5 text-black dark:text-white" />
@@ -206,7 +206,7 @@ export const MadeForSection = () => {
               {INDUSTRIES.map((x) => (
                 <span
                   key={x}
-                  className="px-3.5 py-1.5 rounded-full border border-neutral-200 dark:border-neutral-800 text-sm text-neutral-700 dark:text-neutral-300"
+                  className="px-3.5 py-1.5 rounded-full border border-neutral-200 dark:border-neutral-800 text-sm text-neutral-700 dark:text-neutral-300 transition-all duration-200 hover:-translate-y-0.5 hover:border-neutral-400 dark:hover:border-neutral-600"
                 >
                   {x}
                 </span>

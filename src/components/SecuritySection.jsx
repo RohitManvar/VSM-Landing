@@ -64,7 +64,7 @@ export const SecuritySection = ({ onOpenTrial }) => {
           
           {/* Card 1: User privacy */}
           <ScrollReveal direction="up" delay={100} duration={600}>
-            <div className="rounded-2xl sm:rounded-3xl border border-neutral-200/90 dark:border-neutral-800/90 bg-[#F9F9FB] dark:bg-[#141414] p-8 sm:p-10 text-left h-full flex flex-col justify-between transition-all duration-200 hover:border-neutral-300 dark:hover:border-neutral-700">
+            <div className="rounded-2xl sm:rounded-3xl border border-neutral-200/90 dark:border-neutral-800/90 bg-[#F9F9FB] dark:bg-[#141414] p-8 sm:p-10 text-left h-full flex flex-col justify-between transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md hover:border-neutral-300 dark:hover:border-neutral-700">
               <div>
                 <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-black dark:text-white mb-3">
                   User privacy
@@ -87,7 +87,7 @@ export const SecuritySection = ({ onOpenTrial }) => {
 
           {/* Card 2: Industrial safety & RBAC (Teen safety equivalent in industrial context) */}
           <ScrollReveal direction="up" delay={200} duration={600}>
-            <div className="rounded-2xl sm:rounded-3xl border border-neutral-200/90 dark:border-neutral-800/90 bg-[#F9F9FB] dark:bg-[#141414] p-8 sm:p-10 text-left h-full flex flex-col justify-between transition-all duration-200 hover:border-neutral-300 dark:hover:border-neutral-700">
+            <div className="rounded-2xl sm:rounded-3xl border border-neutral-200/90 dark:border-neutral-800/90 bg-[#F9F9FB] dark:bg-[#141414] p-8 sm:p-10 text-left h-full flex flex-col justify-between transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md hover:border-neutral-300 dark:hover:border-neutral-700">
               <div>
                 <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-black dark:text-white mb-3">
                   Industrial governance &amp; RBAC
@@ -113,11 +113,13 @@ export const SecuritySection = ({ onOpenTrial }) => {
         {/* 6 Grid Capabilities */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 max-w-5xl mx-auto pt-6 border-t border-neutral-100 dark:border-neutral-800/60">
           {capabilities.map((cap, idx) => (
-            <div key={idx} className="p-3 text-left">
-              <div className="mb-2">{cap.icon}</div>
-              <h4 className="text-xs font-bold text-black dark:text-white leading-snug">{cap.title}</h4>
-              <p className="text-[11px] text-neutral-500 mt-0.5 leading-snug">{cap.description}</p>
-            </div>
+            <ScrollReveal key={idx} direction="up" delay={idx * 50} duration={500}>
+              <div className="p-3 text-left rounded-xl transition-colors duration-200 hover:bg-neutral-50 dark:hover:bg-neutral-900/60">
+                <div className="mb-2">{cap.icon}</div>
+                <h4 className="text-xs font-bold text-black dark:text-white leading-snug">{cap.title}</h4>
+                <p className="text-[11px] text-neutral-500 mt-0.5 leading-snug">{cap.description}</p>
+              </div>
+            </ScrollReveal>
           ))}
         </div>
 

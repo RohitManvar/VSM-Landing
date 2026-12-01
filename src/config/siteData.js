@@ -126,8 +126,8 @@ export const SITE_DATA = {
         title: 'Visual VSM Builder',
         headline: 'Create and manage digital value streams with a structured visual mapping experience.',
         description: 'Place suppliers, customers, workstations, and inventory buffers on an intelligent canvas. Connect material pushes, pull arrows, and electronic signals with magnetic alignment and standard manufacturing symbols.',
-        image: '/assets/vsm-csm-preview.png',
-        fallbackImage: '/assets/vsm-current-state.png',
+        image: '/assets/vsm-csm-preview.webp',
+        fallbackImage: '/assets/vsm-csm-preview.webp',
         tag: 'Intuitive Visual Canvas',
         features: [
           'Drag-and-drop standard Lean symbols (Inventory, Process, Truck, Push/Pull)',
@@ -141,8 +141,8 @@ export const SITE_DATA = {
         title: 'Manufacturing KPI Insights',
         headline: 'Understand process performance through key manufacturing metrics and clear visual insights.',
         description: 'Stop calculating takt time and lead time manually on calculators. As you configure your process steps and inventory buffers, VSM Cloud computes the entire production timeline in real time.',
-        image: '/assets/vsm-kpi-summary.png',
-        fallbackImage: '/assets/vsm-smart-improve-preview.png',
+        image: '/assets/vsm-kpi-summary.webp',
+        fallbackImage: '/assets/vsm-smart-improve-preview.webp',
         tag: 'Automated Metrics Engine',
         features: [
           'Instant Takt Time calculation against operating time and demand',
@@ -156,8 +156,8 @@ export const SITE_DATA = {
         title: 'Reports and Exports',
         headline: 'Present your findings with clear, readable and professional VSM reports.',
         description: 'Generate high-resolution exports and structured reports for Kaizen reviews, plant audits, and executive presentations. Keep your stakeholders aligned without redrawing slides in PowerPoint.',
-        image: '/assets/vsm-fsm-preview.png',
-        fallbackImage: '/assets/vsm-current-state.png',
+        image: '/assets/vsm-fsm-preview.webp',
+        fallbackImage: '/assets/vsm-csm-preview.webp',
         tag: 'Executive Reporting',
         features: [
           'Vector-crisp PDF and PNG image exports ready for print or presentations',

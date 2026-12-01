@@ -104,11 +104,11 @@ export const ProductStorytelling = ({ onOpenTrial }) => {
 
                   <div className="relative rounded-xl overflow-hidden bg-slate-900">
                     <img
-                      src="/assets/vsm-csm-preview.png"
+                      src="/assets/vsm-csm-preview.webp"
                       alt="VSM Cloud Visual Mapping Experience"
                       className="w-full h-auto object-cover max-h-[500px] rounded-lg group-hover:scale-[1.01] transition-transform duration-300"
                       onError={(e) => {
-                        e.target.src = '/assets/vsm-current-state.png';
+                        e.target.src = '/assets/vsm-csm-preview.webp';
                       }}
                     />
                   </div>

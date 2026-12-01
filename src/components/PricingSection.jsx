@@ -3,10 +3,12 @@ import { Check, ChevronRight, ChevronDown, ChevronUp, Sparkles, HelpCircle } fro
 import { PRICING_CONFIG, formatPrice, getCurrencySymbol } from '../config/pricing';
 import { ScrollReveal } from './ScrollReveal';
 import { useTheme } from '../context/ThemeContext';
+import { visitorCurrency } from '../config/visitorCurrency';
 
 export const PricingSection = ({ onOpenTrial }) => {
   const { theme } = useTheme();
-  const [currency, setCurrency] = useState(PRICING_CONFIG.defaultCurrency || 'INR'); // 'INR' | 'USD'
+  // ₹ INR for visitors in India, $ USD for everyone else (US included).
+  const [currency, setCurrency] = useState(visitorCurrency); // 'INR' | 'USD'
   const [billingCycle, setBillingCycle] = useState('monthly'); // 'monthly' | 'annual'
   const [openFaqIndex, setOpenFaqIndex] = useState(null);
 
@@ -152,7 +154,7 @@ export const PricingSection = ({ onOpenTrial }) => {
             return (
               <ScrollReveal key={plan.id} direction="up" delay={idx * 75}>
                 <div
-                  className={`h-full rounded-3xl p-6 sm:p-7 flex flex-col justify-between transition-all duration-200 text-left relative ${
+                  className={`h-full rounded-3xl p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 text-left relative ${
                     plan.popular
                       ? 'bg-white dark:bg-[#161616] border border-black dark:border-white shadow-xl ring-1 ring-black dark:ring-white'
                       : 'bg-[#F9F9FB] dark:bg-[#141414] border border-neutral-200/80 dark:border-neutral-800/80 hover:border-neutral-300 dark:hover:border-neutral-700 shadow-xs'
