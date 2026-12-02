@@ -379,13 +379,6 @@ export const Navbar = ({ onOpenTrial, onOpenDemo, onNavigatePricing, onNavigateH
                       Why Value Stream Mapping
                     </a>
                     <a 
-                      href="#product-showcase" 
-                      onClick={() => setActiveDropdown(null)}
-                      className="block px-3 py-1.5 rounded-lg text-neutral-800 dark:text-neutral-200 hover:text-black dark:hover:text-white hover:bg-neutral-100/80 dark:hover:bg-neutral-800/80 transition-colors"
-                    >
-                      VSM Transformation Guide
-                    </a>
-                    <a 
                       href="#security" 
                       onClick={() => setActiveDropdown(null)}
                       className="block px-3 py-1.5 rounded-lg text-neutral-800 dark:text-neutral-200 hover:text-black dark:hover:text-white hover:bg-neutral-100/80 dark:hover:bg-neutral-800/80 transition-colors"
