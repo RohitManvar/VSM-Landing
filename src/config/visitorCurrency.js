@@ -4,9 +4,10 @@
 // world) sees only $ USD. There is no switch between them. The prices
 // themselves come from config/pricing.js.
 //
-// Uses the browser's time zone (no location lookup, no permission prompt, no
-// third-party call). The VSM 4.0 app's Billing page uses the same rule, so a
-// visitor sees the same currency on both.
+// `visitorCurrency()` provides an instant synchronous default from the browser's
+// time zone, and `detectVisitorCurrency()` resolves the visitor's actual network
+// country via IP lookup (so VPNs and travellers see the currency for their IP
+// region) with time zone as a fallback if the lookup fails or times out.
 export function visitorCurrency() {
   try {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
@@ -18,4 +19,35 @@ export function visitorCurrency() {
   // No time zone available: fall back to the browser's language region.
   const lang = (typeof navigator !== 'undefined' && navigator.language) || '';
   return /-IN$/i.test(lang) ? 'INR' : 'USD';
+}
+
+const GEO_ENDPOINTS = [
+  'https://api.country.is/',
+  'https://get.geojs.io/v1/ip/country.json',
+];
+
+export async function detectVisitorCurrency({ timeoutMs = 2500, signal } = {}) {
+  for (const url of GEO_ENDPOINTS) {
+    if (signal?.aborted) return visitorCurrency();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const onParentAbort = () => controller.abort();
+    signal?.addEventListener('abort', onParentAbort, { once: true });
+
+    try {
+      const res = await fetch(url, { signal: controller.signal, cache: 'no-store' });
+      if (!res.ok) continue;
+      const data = await res.json();
+      const country = typeof data?.country === 'string' ? data.country.trim().toUpperCase() : '';
+      if (/^[A-Z]{2}$/.test(country)) {
+        return country === 'IN' ? 'INR' : 'USD';
+      }
+    } catch {
+      /* try next endpoint or fall back to time zone */
+    } finally {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', onParentAbort);
+    }
+  }
+  return visitorCurrency();
 }

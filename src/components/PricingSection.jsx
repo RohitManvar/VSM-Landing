@@ -1,16 +1,26 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Check, ChevronRight, ChevronDown, ChevronUp, Sparkles, HelpCircle } from 'lucide-react';
 import { PRICING_CONFIG, formatPrice, getCurrencySymbol } from '../config/pricing';
 import { ScrollReveal } from './ScrollReveal';
 import { useTheme } from '../context/ThemeContext';
-import { visitorCurrency } from '../config/visitorCurrency';
+import { detectVisitorCurrency, visitorCurrency } from '../config/visitorCurrency';
 
 export const PricingSection = ({ onOpenTrial }) => {
   const { theme } = useTheme();
   // One price list per visitor: ₹ INR in India, $ USD everywhere else (US included). No switch.
-  const [currency] = useState(visitorCurrency); // 'INR' | 'USD'
+  const [currency, setCurrency] = useState(visitorCurrency); // 'INR' | 'USD'
   const [billingCycle, setBillingCycle] = useState('monthly'); // 'monthly' | 'annual'
   const [openFaqIndex, setOpenFaqIndex] = useState(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    detectVisitorCurrency({ signal: controller.signal }).then((detected) => {
+      if (!controller.signal.aborted) {
+        setCurrency(detected);
+      }
+    });
+    return () => controller.abort();
+  }, []);
 
   const faqs = [
     {
