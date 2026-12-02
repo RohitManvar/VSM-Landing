@@ -7,8 +7,8 @@ import { visitorCurrency } from '../config/visitorCurrency';
 
 export const PricingSection = ({ onOpenTrial }) => {
   const { theme } = useTheme();
-  // ₹ INR for visitors in India, $ USD for everyone else (US included).
-  const [currency, setCurrency] = useState(visitorCurrency); // 'INR' | 'USD'
+  // One price list per visitor: ₹ INR in India, $ USD everywhere else (US included). No switch.
+  const [currency] = useState(visitorCurrency); // 'INR' | 'USD'
   const [billingCycle, setBillingCycle] = useState('monthly'); // 'monthly' | 'annual'
   const [openFaqIndex, setOpenFaqIndex] = useState(null);
 
@@ -72,36 +72,9 @@ export const PricingSection = ({ onOpenTrial }) => {
               Choose the right VSM 4.0 plan for your team and scale your continuous improvement journey.
             </p>
 
-            {/* Toggle Controls: Currency Selector (INR / USD) & Billing Cycle (Monthly / Annual) */}
+            {/* Billing Cycle (Monthly / Annual). There is no currency switch: each
+                visitor sees one price list, chosen by location (see visitorCurrency). */}
             <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
-
-              {/* Currency Selector (INR ₹ / USD $) */}
-              <div className="inline-flex items-center bg-neutral-100 dark:bg-[#1A1A1A] p-1 rounded-full border border-neutral-200/80 dark:border-neutral-800 shadow-2xs">
-                <button
-                  onClick={() => setCurrency('INR')}
-                  className={`px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-semibold transition-all duration-150 cursor-pointer flex items-center gap-1.5 ${
-                    currency === 'INR'
-                      ? 'bg-black text-white dark:bg-white dark:text-black shadow-sm'
-                      : 'text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white'
-                  }`}
-                  aria-label="Switch pricing currency to INR"
-                >
-                  <span className="font-mono text-xs font-bold">₹</span>
-                  <span>INR</span>
-                </button>
-                <button
-                  onClick={() => setCurrency('USD')}
-                  className={`px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-semibold transition-all duration-150 cursor-pointer flex items-center gap-1.5 ${
-                    currency === 'USD'
-                      ? 'bg-black text-white dark:bg-white dark:text-black shadow-sm'
-                      : 'text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white'
-                  }`}
-                  aria-label="Switch pricing currency to USD"
-                >
-                  <span className="font-mono text-xs font-bold">$</span>
-                  <span>USD</span>
-                </button>
-              </div>
 
               {/* Monthly / Annual Pill Toggle */}
               <div className="inline-flex items-center bg-neutral-100 dark:bg-[#1A1A1A] p-1 rounded-full border border-neutral-200/80 dark:border-neutral-800 shadow-2xs">

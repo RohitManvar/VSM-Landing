@@ -1,8 +1,8 @@
-// Which currency a visitor sees first on the pricing section.
+// Which price list a visitor sees on the pricing section.
 //
-// Visitors in India start on ₹ INR; everyone else (US, Europe, the rest of the
-// world) starts on $ USD. They can still switch with the INR/USD toggle. The
-// prices themselves come unchanged from config/pricing.js.
+// Visitors in India see only ₹ INR; everyone else (US, Europe, the rest of the
+// world) sees only $ USD. There is no switch between them. The prices
+// themselves come from config/pricing.js.
 //
 // Uses the browser's time zone (no location lookup, no permission prompt, no
 // third-party call). The VSM 4.0 app's Billing page uses the same rule, so a

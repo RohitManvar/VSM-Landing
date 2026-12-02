@@ -85,7 +85,7 @@ export const PRICING_CONFIG = {
       annualPriceMonthly: 8999, // ~10% discount (₹107,988/yr)
       pricing: {
         INR: { monthly: 9999, annualMonthly: 8999, annualTotal: 107988 },
-        USD: { monthly: 99, annualMonthly: 89, annualTotal: 1068 },
+        USD: { monthly: 199, annualMonthly: 179, annualTotal: 2148 },
       },
       isCustom: false,
       popular: true,
@@ -124,7 +124,7 @@ export const PRICING_CONFIG = {
       annualPriceMonthly: 17999, // ~10% discount (₹215,988/yr)
       pricing: {
         INR: { monthly: 19999, annualMonthly: 17999, annualTotal: 215988 },
-        USD: { monthly: 249, annualMonthly: 224, annualTotal: 2688 },
+        USD: { monthly: 499, annualMonthly: 449, annualTotal: 5388 },
       },
       isCustom: false,
       popular: false,
