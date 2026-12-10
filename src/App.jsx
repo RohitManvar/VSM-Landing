@@ -8,6 +8,7 @@ import { PricingSection } from './components/PricingSection';
 import { TryVsmBanner } from './components/TryVsmBanner';
 import { Footer } from './components/Footer';
 import { ScrollStory } from './components/story/ScrollStory';
+import { MobileStory } from './components/story/MobileStory';
 import { STORIES } from './components/story/storyContent';
 import { LeadModal } from './components/LeadModal';
 import { LegalPage } from './components/LegalPage';
@@ -26,8 +27,23 @@ function useHash() {
   return hash;
 }
 
+function useMobileLayout() {
+  const [mobile, setMobile] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches
+  );
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 1023px)');
+    const update = () => setMobile(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+  return mobile;
+}
+
 export function App() {
   const hash = useHash();
+  const mobileLayout = useMobileLayout();
   const policy = hash.startsWith('#/') ? findPolicy(hash.slice(2)) : null;
   // The About page (brand story) lives at a hash route, like the policy pages. It is hidden
   // for now: no links point to it and #/about shows the home page. Flip this to bring it back.
@@ -50,7 +66,7 @@ export function App() {
     const PRODUCT_STEPS = ['csm', 'smart-improve', 'fsm'];
     const raf = requestAnimationFrame(() => {
       if (PRODUCT_STEPS.includes(id)) {
-        if (!document.querySelector('section[aria-label="VSM 4.0 overview"]')) {
+        if (mobileLayout || !document.querySelector('section[aria-label="VSM 4.0 overview"]')) {
           document.getElementById('product-showcase')?.scrollIntoView({ behavior: 'instant' });
         }
         return;
@@ -58,7 +74,7 @@ export function App() {
       document.getElementById(id)?.scrollIntoView({ behavior: 'instant' });
     });
     return () => cancelAnimationFrame(raf);
-  }, [hash, policy, isAbout]);
+  }, [hash, policy, isAbout, mobileLayout]);
   // True while the scroll story's intro statement is on screen (desktop only).
   const [introActive, setIntroActive] = useState(true);
   const [modalState, setModalState] = useState({
@@ -101,11 +117,6 @@ export function App() {
     }
   };
 
-  const scrollToHome = () => {
-    if (policy || isAbout) window.location.hash = '';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   return (
     <div className="min-h-screen flex flex-col bg-white dark:bg-[#0D0D0D] text-black dark:text-white font-sans selection:bg-black selection:text-white dark:selection:bg-white dark:selection:text-black relative antialiased transition-colors duration-200">
       
@@ -114,8 +125,7 @@ export function App() {
         onOpenTrial={handleOpenTrial} 
         onOpenDemo={handleOpenDemo}
         onNavigatePricing={scrollToPricing}
-        onNavigateHome={scrollToHome}
-        minimal={!policy && !isAbout && introActive}
+        minimal={!mobileLayout && !policy && !isAbout && introActive}
       />
 
       <main className="flex-1">
@@ -127,7 +137,11 @@ export function App() {
         ) : (
         <>
         {/* 2. 3D scroll story: glass intro → hero → CSM / Improve / FSM → feature cards */}
-        <ScrollStory key="landing" story={STORIES.landing} onOpenTrial={handleOpenTrial} onIntroChange={setIntroActive} />
+        {mobileLayout ? (
+          <MobileStory key="landing-mobile" onOpenTrial={handleOpenTrial} />
+        ) : (
+          <ScrollStory key="landing" story={STORIES.landing} onOpenTrial={handleOpenTrial} onIntroChange={setIntroActive} />
+        )}
 
         {/* 3. Why Value Stream Mapping: benefits of the Lean method itself (#why-vsm anchor) */}
         <WhyVsmSection onOpenTrial={handleOpenTrial} />

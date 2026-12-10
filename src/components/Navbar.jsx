@@ -1,4 +1,4 @@
-import { APP_LOGIN_URL } from '../config/app';
+import { APP_LOGIN_URL, SITE_URL } from '../config/app';
 import React, { useState, useRef, useEffect } from 'react';
 import { Menu, X, ArrowUpRight, Sun, Moon, Check, ChevronRight } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
@@ -132,7 +132,7 @@ const FEATURE_MENU = [
   'Teams & Organizations'
 ];
 
-export const Navbar = ({ onOpenTrial, onOpenDemo, onNavigatePricing, onNavigateHome, minimal = false }) => {
+export const Navbar = ({ onOpenTrial, onOpenDemo, onNavigatePricing, minimal = false }) => {
   const { theme, toggleTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState(null);
@@ -177,14 +177,8 @@ export const Navbar = ({ onOpenTrial, onOpenDemo, onNavigatePricing, onNavigateH
         
         {/* 1. LEFT: VSM 4.0 Logo and Wordmark (Auto switches Black <-> White) */}
         <div className="flex items-center shrink-0">
-          <a 
-            href="#" 
-            onClick={(e) => {
-              if (onNavigateHome) {
-                e.preventDefault();
-                onNavigateHome();
-              }
-            }}
+          <a
+            href={SITE_URL}
             className="flex items-center gap-2.5 group cursor-pointer shrink-0 whitespace-nowrap"
           >
             <VsmLogo size="md" showText={true} />

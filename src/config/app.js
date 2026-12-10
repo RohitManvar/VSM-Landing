@@ -1,6 +1,9 @@
 // Where the VSM 4.0 web app lives. Set VITE_APP_URL at build time for production
 // (e.g. VITE_APP_URL=https://app.example.com); the default is the local dev app.
-export const APP_URL = (import.meta.env.VITE_APP_URL || 'http://localhost:5174').replace(/\/+$/, '');
+export const APP_URL = (import.meta.env.VITE_APP_URL || 'http://127.0.0.1:3011').replace(/\/+$/, '');
+
+// Landing page URL used by the VSM 4.0 brand link.
+export const SITE_URL = (import.meta.env.VITE_SITE_URL || 'http://127.0.0.1:3120').replace(/\/+$/, '');
 
 export const APP_LOGIN_URL = `${APP_URL}/login`;
 // Self-serve free trial sign-up (creates the account + organization after email verification).

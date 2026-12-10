@@ -312,14 +312,10 @@ export const MobileStory = ({ onOpenTrial }) => {
               {!flipped ? (
                 <div>
                   <h1 className="text-[2.15rem] sm:text-5xl font-extrabold tracking-[-0.035em] leading-[1.08] text-black dark:text-white">
-                    Now you can{' '}
-                    <span className="bg-gradient-to-r from-emerald-500 via-amber-500 to-violet-500 bg-clip-text text-transparent">
-                      Map, Analyze, Improve
-                    </span>{' '}
-                    all in one place.
+                    Value Stream Mapping Software for Manufacturing
                   </h1>
                   <p className="mt-4 sm:mt-5 text-base sm:text-lg text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-xl mx-auto md:mx-0">
-                    From Current State to Future State. Smarter Value Stream Mapping with VSM 4.0.
+                    AI-enabled VSM software to build current and future state value stream maps, find bottlenecks, and prioritize improvements.
                   </p>
                 </div>
               ) : (

@@ -605,14 +605,10 @@ export const ScrollStory = ({ story = STORIES.landing, onOpenTrial, onIntroChang
             <div className="grid">
               <div style={swap(!flipped)} aria-hidden={flipped}>
                 <h1 className="text-3xl sm:text-4xl lg:text-5xl xl:text-[4.25rem] font-extrabold tracking-[-0.035em] leading-[1.06] text-black dark:text-white">
-                  Now you can{' '}
-                  <span className="bg-gradient-to-r from-emerald-500 via-amber-500 to-violet-500 bg-clip-text text-transparent">
-                    Map, Analyze, Improve
-                  </span>{' '}
-                  all in one place.
+                  Value Stream Mapping Software for Manufacturing
                 </h1>
                 <p className="mt-3 sm:mt-4 lg:mt-6 text-sm sm:text-base lg:text-lg text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-lg">
-                  From Current State to Future State. Smarter Value Stream Mapping with VSM 4.0.
+                  AI-enabled VSM software to build current and future state value stream maps, find bottlenecks, and prioritize improvements.
                 </p>
               </div>
               <div style={swap(flipped)} aria-hidden={!flipped}>

@@ -2,19 +2,24 @@ import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { PRICING_CONFIG } from './src/config/pricing.js';
 
-const TITLE = 'VSM 4.0 — AI-Powered Value Stream Mapping Software';
+const TITLE = 'Value Stream Mapping Software | AI-Enabled VSM 4.0';
 const DESCRIPTION =
-  'Create, analyse and improve your manufacturing Value Stream Maps with intelligent digital VSM software by Faber Infinite.';
+  'AI-enabled VSM software for manufacturing. Build current and future state value stream maps, find bottlenecks, and plan improvements with VSM 4.0.';
+const PRODUCTION_SITE_URL = 'https://vsm.faberinfinite.com';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 // SEO for the production build: canonical URL, Open Graph / Twitter cards,
 // structured data, robots.txt and sitemap.xml. They need absolute URLs, so they
-// come from VITE_SITE_URL (e.g. https://vsm.example.com). Without it the build
-// still works but says so, and robots.txt carries no sitemap line.
+// come from VITE_SITE_URL. Local or missing values fall back to the production
+// domain so deploys still emit valid canonical URLs and a sitemap.
 function seo(siteUrl) {
-  const base = (siteUrl || '').replace(/\/+$/, '');
-  const abs = (p) => (base ? `${base}${p}` : p);
+  // Local compose defaults are useful for app links, but must never leak into
+  // canonical URLs, social cards or the production sitemap.
+  const configuredUrl = (siteUrl || '').replace(/\/+$/, '');
+  const isLocalUrl = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(configuredUrl);
+  const base = isLocalUrl || !configuredUrl ? PRODUCTION_SITE_URL : configuredUrl;
+  const abs = (p) => `${base}${p}`;
 
   const offers = PRICING_CONFIG.plans
     .filter((p) => p.pricing?.USD?.monthly > 0)
@@ -42,6 +47,7 @@ function seo(siteUrl) {
     transformIndexHtml() {
       const tags = [
         ['meta', { property: 'og:type', content: 'website' }],
+        ['meta', { property: 'og:locale', content: 'en_US' }],
         ['meta', { property: 'og:site_name', content: 'VSM 4.0' }],
         ['meta', { property: 'og:title', content: TITLE }],
         ['meta', { property: 'og:description', content: DESCRIPTION }],
@@ -50,6 +56,7 @@ function seo(siteUrl) {
         ['meta', { property: 'og:image:height', content: '630' }],
         ['meta', { property: 'og:image:alt', content: 'VSM 4.0 current state value stream map' }],
         ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+        ['meta', { name: 'robots', content: 'index, follow, max-image-preview:large' }],
         ['meta', { name: 'twitter:title', content: TITLE }],
         ['meta', { name: 'twitter:description', content: DESCRIPTION }],
         ['meta', { name: 'twitter:image', content: abs('/assets/og-image.png') }],
@@ -72,10 +79,6 @@ function seo(siteUrl) {
     generateBundle() {
       const robots = ['User-agent: *', 'Allow: /', ...(base ? ['', `Sitemap: ${base}/sitemap.xml`] : []), ''];
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robots.join('\n') });
-      if (!base) {
-        this.warn('VITE_SITE_URL is not set: no sitemap.xml, canonical URL or absolute og:image in this build.');
-        return;
-      }
       // Policy pages are hash routes (#/terms) on the same document, so the
       // home page is the only URL to list.
       const today = new Date().toISOString().slice(0, 10);
