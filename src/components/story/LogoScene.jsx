@@ -392,19 +392,25 @@ const FaberMark = React.forwardRef(function FaberMark(_, spinRef) {
   );
 });
 
-function Logo({ story, timeRef, dark, cardSlotsRef, flipApiRef, onFlipChange }) {
-  // ---- Hero flip: drag (or click) the logo over to see the Faber Infinite side ----
+/**
+ * Manages drag/click-to-flip rotation state and pointer handlers for the 3D hero logo.
+ */
+function useHeroFlip({ canFlip, flipApiRef }) {
   const userFlip = useRef(0);
   const userFlipTarget = useRef(0);
   const drag = useRef(null);
-  // Only on stories that offer it, and only while the hero is on screen.
-  const canFlip = () => !!story.heroFlip && timeRef.current > -0.05 && timeRef.current < 0.6;
+
+  useEffect(() => () => {
+    document.body.style.cursor = '';
+  }, []);
+
   const snapFlip = (n) => {
     userFlipTarget.current = n * Math.PI;
   };
   if (flipApiRef) {
     flipApiRef.current = { flip: () => canFlip() && snapFlip(Math.round(userFlipTarget.current / Math.PI) - 1) };
   }
+
   const onPointerDown = (e) => {
     if (!canFlip()) return;
     e.stopPropagation();
@@ -421,12 +427,55 @@ function Logo({ story, timeRef, dark, cardSlotsRef, flipApiRef, onFlipChange }) 
     const dx = e.clientX - drag.current.x;
     const startN = Math.round(drag.current.start / Math.PI);
     let n = Math.round(userFlipTarget.current / Math.PI);
-    if (Math.abs(dx) < 4) n = startN - 1; // a plain click flips too
+    if (Math.abs(dx) < 6) n = startN - 1; // a plain click or tap flips too
     else if (n === startN && Math.abs(dx) > 30) n += Math.sign(dx); // a short flick is enough
     snapFlip(n);
     drag.current = null;
     document.body.style.cursor = canFlip() ? 'grab' : '';
   };
+  const onPointerCancel = () => {
+    if (!drag.current) return;
+    snapFlip(Math.round(drag.current.start / Math.PI));
+    drag.current = null;
+    document.body.style.cursor = '';
+  };
+
+  const stepFlip = (dt, allowed) => {
+    if (!allowed && !drag.current) {
+      userFlipTarget.current = Math.round(userFlipTarget.current / TAU) * TAU;
+    }
+    userFlip.current = lerp(userFlip.current, userFlipTarget.current, 1 - Math.exp(-dt * (drag.current ? 18 : 6)));
+    return userFlip.current;
+  };
+
+  const dragHandlers = {
+    onPointerDown,
+    onPointerMove,
+    onPointerUp,
+    onPointerCancel,
+    onPointerOver: () => canFlip() && (document.body.style.cursor = 'grab'),
+    onPointerOut: () => !drag.current && (document.body.style.cursor = '')
+  };
+
+  return { stepFlip, dragHandlers };
+}
+
+/**
+ * Keeps the base Three.js color synced with theme mode without recreating materials.
+ */
+function useAdaptiveBaseColor(dark) {
+  const base = useMemo(() => new THREE.Color(dark ? '#f5f5f5' : '#111111'), []);
+  useEffect(() => {
+    base.set(dark ? '#f5f5f5' : '#111111');
+  }, [base, dark]);
+  return base;
+}
+
+function Logo({ story, timeRef, dark, cardSlotsRef, flipApiRef, onFlipChange }) {
+  // ---- Hero flip: drag (or click) the logo over to see the Faber Infinite side ----
+  // Only on stories that offer it, and only while the hero is on screen.
+  const canFlip = () => !!story.heroFlip && timeRef.current > -0.05 && timeRef.current < 0.6;
+  const { stepFlip, dragHandlers } = useHeroFlip({ canFlip, flipApiRef });
 
   const { ring, core, halo, links } = useLogoGeometry();
   const poses = useMemo(() => buildPoses(story), [story]);
@@ -466,7 +515,7 @@ function Logo({ story, timeRef, dark, cardSlotsRef, flipApiRef, onFlipChange }) 
   const smoothT = useRef(timeRef.current);
   const lastMeaning = useRef(-1);
 
-  const base = useMemo(() => new THREE.Color(dark ? '#f5f5f5' : '#111111'), [dark]);
+  const base = useAdaptiveBaseColor(dark);
 
   // One material per piece so each can light up / fade on its own. Physical materials so the
   // same logo can be clear glass in the intro and solid in the story (see applyGlass).
@@ -577,11 +626,7 @@ function Logo({ story, timeRef, dark, cardSlotsRef, flipApiRef, onFlipChange }) 
 
     // Turning over to the Faber side: the visitor can flip it on the hero (drag or click),
     // and a story can also do it as one of its steps (the About page's last step).
-    if (!canFlip() && !drag.current) {
-      userFlipTarget.current = Math.round(userFlipTarget.current / TAU) * TAU; // back to VSM once scrolling
-    }
-    userFlip.current = lerp(userFlip.current, userFlipTarget.current, 1 - Math.exp(-dt * (drag.current ? 18 : 6)));
-    const flipAngle = p.flip + userFlip.current;
+    const flipAngle = p.flip + stepFlip(dt, canFlip());
     flip.current.rotation.y = flipAngle;
     const faber = Math.cos(flipAngle) < 0;
     vsmSide.current.visible = !faber;
@@ -676,15 +721,7 @@ function Logo({ story, timeRef, dark, cardSlotsRef, flipApiRef, onFlipChange }) 
       <group ref={rot}>
         {/* Invisible grab area for dragging the logo over to its Faber side (hero only) */}
         {story.heroFlip && (
-          <mesh
-            position={[0, 0, 0.4]}
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={onPointerUp}
-            onPointerCancel={onPointerUp}
-            onPointerOver={() => canFlip() && (document.body.style.cursor = 'grab')}
-            onPointerOut={() => !drag.current && (document.body.style.cursor = '')}
-          >
+          <mesh position={[0, 0, 0.4]} {...dragHandlers}>
             <circleGeometry args={[1.45, 48]} />
             <meshBasicMaterial transparent opacity={0} depthWrite={false} />
           </mesh>
@@ -820,6 +857,120 @@ function IntroBackdrop({ timeRef, dark }) {
   );
 }
 
+function VsmLights({ dark }) {
+  return (
+    <>
+      <ambientLight intensity={dark ? 0.5 : 0.8} />
+      <directionalLight position={[3, 4, 5]} intensity={dark ? 1.6 : 2.2} />
+      <directionalLight position={[-4, -2, 3]} intensity={0.6} />
+      <pointLight position={[0, 0, 3]} intensity={dark ? 6 : 3} distance={8} />
+    </>
+  );
+}
+
+/**
+ * Standalone interactive 3D hero logo (VSM 4.0 <-> Faber Infinite) for mobile/tablet hero sections.
+ */
+function HeroLogo({ dark, flipApiRef, onFlipChange }) {
+  const canFlip = () => true;
+  const { stepFlip, dragHandlers } = useHeroFlip({ canFlip, flipApiRef });
+  const { ring, links } = useLogoGeometry();
+  const base = useAdaptiveBaseColor(dark);
+  const nodeMat = useMemo(
+    () => new THREE.MeshStandardMaterial({ color: base, metalness: 0.35, roughness: 0.3 }),
+    [base]
+  );
+  const linkMat = useMemo(
+    () => new THREE.MeshStandardMaterial({ color: base, metalness: 0.35, roughness: 0.35 }),
+    [base]
+  );
+  const outer = useRef();
+  const rot = useRef();
+  const flip = useRef();
+  const vsmSide = useRef();
+  const faberSide = useRef();
+  const showingFaber = useRef(false);
+  const faberSpin = useRef();
+  const faberSpinStart = useRef(-Infinity);
+  const { invalidate } = useThree();
+
+  useEffect(() => {
+    invalidate();
+  }, [dark, invalidate]);
+
+  useFrame((state, dt) => {
+    const idle = state.clock.elapsedTime;
+    const scale = Math.min(1.12, (state.viewport.width * 0.78) / 2.55, (state.viewport.height * 0.78) / 2.35);
+    outer.current.position.set(-VSM_EXTENT.cx * scale, -VSM_EXTENT.cy * scale * 0.5 + Math.sin(idle * 0.8) * 0.04, 0);
+    outer.current.scale.setScalar(scale);
+    rot.current.rotation.set(
+      HERO_POSE.rx + Math.sin(idle * 0.5) * 0.05,
+      HERO_POSE.ry + Math.sin(idle * 0.4) * 0.08,
+      0
+    );
+
+    nodeMat.color.copy(base);
+    linkMat.color.copy(base);
+
+    const flipAngle = stepFlip(dt, true);
+    flip.current.rotation.y = flipAngle;
+    const faber = Math.cos(flipAngle) < 0;
+    vsmSide.current.visible = !faber;
+    faberSide.current.visible = faber;
+    if (faber !== showingFaber.current) {
+      showingFaber.current = faber;
+      if (faber) faberSpinStart.current = idle;
+      onFlipChange?.(faber);
+    }
+    if (faberSpin.current) {
+      const s = Math.min(1, (idle - faberSpinStart.current) / FABER_SETTLE_SECONDS);
+      faberSpin.current.rotation.y = FABER_SETTLE_ANGLE * Math.pow(1 - s, 3);
+    }
+  });
+
+  return (
+    <group ref={outer}>
+      <group ref={rot}>
+        <mesh position={[0, 0, 0.4]} {...dragHandlers}>
+          <circleGeometry args={[1.55, 48]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+        <group ref={flip}>
+          <group ref={faberSide} visible={false}>
+            <FaberMark ref={faberSpin} />
+          </group>
+          <group ref={vsmSide}>
+            {NODE_POS.map((pos, i) => (
+              <mesh key={`hero-node-${i}`} position={pos} geometry={ring} material={nodeMat} />
+            ))}
+            {links.map((link, i) => (
+              <mesh key={`hero-link-${i}`} geometry={link.geometry} material={linkMat} />
+            ))}
+          </group>
+        </group>
+      </group>
+    </group>
+  );
+}
+
+/**
+ * Floating 3D VSM 4.0 hero canvas without card framing, matching desktop LogoScene rendering.
+ */
+export const HeroLogoScene = React.memo(function HeroLogoScene({ dark, active = true, flipApiRef, onFlipChange }) {
+  return (
+    <Canvas
+      dpr={[1, 2]}
+      frameloop={active ? 'always' : 'never'}
+      camera={{ position: [0, 0, 6], fov: 35 }}
+      gl={{ alpha: true, antialias: true }}
+      style={{ width: '100%', height: '100%', touchAction: 'pan-y' }}
+    >
+      <VsmLights dark={dark} />
+      <HeroLogo dark={dark} flipApiRef={flipApiRef} onFlipChange={onFlipChange} />
+    </Canvas>
+  );
+});
+
 export const LogoScene = React.memo(function LogoScene({ story, timeRef, dark, active, cardSlotsRef, flipApiRef, onFlipChange }) {
   return (
     <Canvas
@@ -835,10 +986,7 @@ export const LogoScene = React.memo(function LogoScene({ story, timeRef, dark, a
           <IntroBackdrop timeRef={timeRef} dark={dark} />
         </>
       )}
-      <ambientLight intensity={dark ? 0.5 : 0.8} />
-      <directionalLight position={[3, 4, 5]} intensity={dark ? 1.6 : 2.2} />
-      <directionalLight position={[-4, -2, 3]} intensity={0.6} />
-      <pointLight position={[0, 0, 3]} intensity={dark ? 6 : 3} distance={8} />
+      <VsmLights dark={dark} />
       <Logo
         story={story}
         timeRef={timeRef}

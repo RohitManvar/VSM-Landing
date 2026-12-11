@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Component, Suspense, lazy, useEffect, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowUpRight,
@@ -14,9 +14,14 @@ import {
   ZoomIn,
   ZoomOut
 } from 'lucide-react';
+import { useTheme } from '../../context/ThemeContext';
 import { COMPANY_URL } from '../../config/app';
 import { STORY_FEATURES, smooth } from './storyContent';
 import { LEAD_TIME_REDUCTION, MAP_STEP_COPY, MAP_STEP_SCREENS, SCREEN_FOCUS, VSM_EXAMPLE } from './vsmExample';
+
+const HeroLogoScene = lazy(() =>
+  import('./LogoScene').then((m) => ({ default: m.HeroLogoScene }))
+);
 
 const ICONS = { Table2, Layers, Sparkles, Workflow, FileText, Users };
 const STEP_ORDER = ['csm', 'improve', 'fsm'];
@@ -56,51 +61,103 @@ function scrollToWithNav(el) {
   window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
 }
 
-function FlipEmblem({ flipped, onFlip }) {
+class LogoErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  render() {
+    return this.state.hasError ? this.props.fallback : this.props.children;
+  }
+}
+
+function HeroLogoSvgFallback({ flipped, onFlip }) {
   return (
-    <div className="flex flex-col items-center">
+    <button
+      type="button"
+      onClick={onFlip}
+      aria-label={flipped ? 'Flip the logo back to VSM 4.0' : 'Flip the logo to see who builds VSM 4.0'}
+      className="w-full h-full flex items-center justify-center cursor-pointer focus:outline-none"
+    >
+      {flipped ? (
+        <img src="/assets/faber-logo.png" alt="Faber Infinite" className="max-w-[200px] h-auto object-contain" />
+      ) : (
+        <svg viewBox="0 0 72 72" fill="none" className="w-44 h-44 sm:w-52 sm:h-52 text-black dark:text-white">
+          <g stroke="currentColor" strokeWidth="5.2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="38" cy="20" r="8" />
+            <circle cx="21" cy="40" r="8" />
+            <circle cx="51" cy="52" r="8" />
+            <path d="M31 23 C 26 27, 24 32, 23 33" />
+            <path d="M26 46 C 33 50, 42 52, 44 52" />
+            <path d="M49 45 C 47 37, 44 29, 43 27" />
+          </g>
+        </svg>
+      )}
+    </button>
+  );
+}
+
+function HeroLogo3D({ flipped, onFlipChange, dark }) {
+  const containerRef = useRef(null);
+  const flipApiRef = useRef(null);
+  const [inView, setInView] = useState(true);
+  const [tabVisible, setTabVisible] = useState(() =>
+    typeof document === 'undefined' ? true : !document.hidden
+  );
+
+  useEffect(() => {
+    const onVis = () => setTabVisible(!document.hidden);
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.05 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const active = inView && tabVisible;
+
+  const triggerFlip = () => {
+    if (flipApiRef.current) {
+      flipApiRef.current.flip();
+    } else {
+      onFlipChange((prev) => !prev);
+    }
+  };
+
+  return (
+    <div ref={containerRef} className="w-full flex flex-col items-center">
+      <div className="relative w-full max-w-[290px] h-[220px] sm:max-w-[350px] sm:h-[270px] md:max-w-none md:h-[340px]">
+        <LogoErrorBoundary fallback={<HeroLogoSvgFallback flipped={flipped} onFlip={() => onFlipChange((prev) => !prev)} />}>
+          <Suspense fallback={null}>
+            <HeroLogoScene
+              dark={dark}
+              active={active}
+              flipApiRef={flipApiRef}
+              onFlipChange={onFlipChange}
+            />
+          </Suspense>
+        </LogoErrorBoundary>
+      </div>
+
       <button
         type="button"
-        onClick={onFlip}
+        onClick={triggerFlip}
         aria-label={flipped ? 'Flip the logo back to VSM 4.0' : 'Flip the logo to see who builds VSM 4.0'}
-        className="group relative w-36 h-36 sm:w-44 sm:h-44 cursor-pointer focus:outline-none"
-        style={{ perspective: '1000px' }}
-      >
-        <div
-          className="relative w-full h-full transition-transform duration-700 ease-out"
-          style={{
-            transformStyle: 'preserve-3d',
-            transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)'
-          }}
-        >
-          {/* Front: VSM 4.0 mark */}
-          <div
-            className="absolute inset-0 rounded-3xl border border-neutral-200/80 dark:border-neutral-800/80 bg-[#F9F9FB] dark:bg-[#151515] shadow-[0_20px_50px_-20px_rgba(0,0,0,0.18)] dark:shadow-[0_20px_50px_-20px_rgba(0,0,0,0.65)] flex items-center justify-center p-6"
-            style={{ backfaceVisibility: 'hidden' }}
-          >
-            <img src="/assets/vsm-icon-black.png" alt="VSM 4.0" className="w-20 h-20 sm:w-24 sm:h-24 object-contain dark:hidden" />
-            <img src="/assets/vsm-icon-white.png" alt="VSM 4.0" className="w-20 h-20 sm:w-24 sm:h-24 object-contain hidden dark:block" />
-          </div>
-
-          {/* Back: Faber Infinite mark */}
-          <div
-            className="absolute inset-0 rounded-3xl border border-neutral-200/80 dark:border-neutral-800/80 bg-white dark:bg-[#151515] shadow-[0_20px_50px_-20px_rgba(0,0,0,0.18)] dark:shadow-[0_20px_50px_-20px_rgba(0,0,0,0.65)] flex items-center justify-center p-4"
-            style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
-          >
-            <div className="rounded-xl dark:bg-white/95 dark:px-3 dark:py-2">
-              <img src="/assets/faber-logo.png" alt="Faber Infinite" className="w-full h-auto max-h-14 object-contain" />
-            </div>
-          </div>
-        </div>
-      </button>
-
-      <button
-        type="button"
-        onClick={onFlip}
-        className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-neutral-500 dark:text-neutral-400 hover:text-black dark:hover:text-white transition-colors cursor-pointer"
+        className="mt-1 inline-flex items-center gap-1.5 text-xs font-medium text-neutral-500 dark:text-neutral-400 opacity-[0.55] hover:opacity-100 transition-opacity cursor-pointer"
       >
         <Rotate3d className="w-3.5 h-3.5" />
-        <span>{flipped ? 'tap to flip back' : 'tap to flip'}</span>
+        <span>{flipped ? 'flip back' : 'drag to flip'}</span>
       </button>
     </div>
   );
@@ -249,6 +306,7 @@ function ScreenLightbox({ screen, onClose }) {
 }
 
 export const MobileStory = ({ onOpenTrial }) => {
+  const { theme } = useTheme();
   const [flipped, setFlipped] = useState(false);
   const [activeStep, setActiveStep] = useState('csm');
   const [finding, setFinding] = useState(0);
@@ -293,24 +351,31 @@ export const MobileStory = ({ onOpenTrial }) => {
   const focuses = SCREEN_FOCUS[activeStep];
   const focus = focuses[Math.min(activeStep === 'improve' ? finding : 0, focuses.length - 1)];
   const stepIndex = STEP_ORDER.indexOf(activeStep);
+  const swap = (on) => ({
+    gridArea: '1 / 1',
+    opacity: on ? 1 : 0,
+    transform: `translate3d(0, ${on ? 0 : 10}px, 0)`,
+    transition: 'opacity 450ms ease, transform 450ms ease',
+    pointerEvents: on ? 'auto' : 'none'
+  });
 
   return (
     <>
-      {/* 1. HERO (Matches desktop ScrollStory hero + Faber Infinite flip) */}
-      <section className="relative pt-10 pb-14 sm:pt-14 sm:pb-20 bg-white dark:bg-[#0D0D0D] text-black dark:text-white transition-colors duration-200 overflow-hidden">
+      {/* 1. HERO (Matches desktop ScrollStory hero + 3D Faber Infinite flip) */}
+      <section className="relative pt-6 pb-12 sm:pt-12 sm:pb-16 md:py-16 bg-white dark:bg-[#0D0D0D] text-black dark:text-white transition-colors duration-200 overflow-hidden">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.03),transparent_65%)] dark:bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.045),transparent_65%)]" />
 
-        <div className="relative max-w-5xl mx-auto px-4 sm:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 items-center">
-            {/* Emblem on top on phones, on right on tablets (md+) */}
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-8 md:gap-8 items-center">
+            {/* Floating 3D logo on top on phones, on right on tablets (md+) */}
             <div className="md:col-span-5 md:order-2 flex justify-center">
-              <FlipEmblem flipped={flipped} onFlip={() => setFlipped((prev) => !prev)} />
+              <HeroLogo3D flipped={flipped} onFlipChange={setFlipped} dark={theme === 'dark'} />
             </div>
 
             {/* Hero Copy + CTAs */}
             <div className="md:col-span-7 md:order-1 text-center md:text-left">
-              {!flipped ? (
-                <div>
+              <div className="grid">
+                <div style={swap(!flipped)} aria-hidden={flipped}>
                   <h1 className="text-[2.15rem] sm:text-5xl font-extrabold tracking-[-0.035em] leading-[1.08] text-black dark:text-white">
                     Value Stream Mapping Software for Manufacturing
                   </h1>
@@ -318,8 +383,7 @@ export const MobileStory = ({ onOpenTrial }) => {
                     AI-enabled VSM software to build current and future state value stream maps, find bottlenecks, and prioritize improvements.
                   </p>
                 </div>
-              ) : (
-                <div>
+                <div style={swap(flipped)} aria-hidden={!flipped}>
                   <h2 className="text-[2.15rem] sm:text-5xl font-extrabold tracking-[-0.035em] leading-[1.08] text-black dark:text-white">
                     <span className="block">From the shop</span>
                     <span className="block">floors of</span>
@@ -336,13 +400,14 @@ export const MobileStory = ({ onOpenTrial }) => {
                     href={COMPANY_URL}
                     target="_blank"
                     rel="noopener noreferrer"
+                    tabIndex={flipped ? 0 : -1}
                     className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-black dark:text-white hover:underline"
                   >
                     <span>About Faber Infinite</span>
                     <ArrowUpRight className="w-4 h-4" />
                   </a>
                 </div>
-              )}
+              </div>
 
               <div className="mt-7 sm:mt-8 flex flex-wrap items-center justify-center md:justify-start gap-5">
                 <button
