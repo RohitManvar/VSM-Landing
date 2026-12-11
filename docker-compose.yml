@@ -15,7 +15,7 @@ services:
         VITE_SITE_URL: ${VITE_SITE_URL:-https://vsm.faberinfinite.com}
         VITE_APP_URL: ${VITE_APP_URL:-https://app.vsm.faberinfinite.com}
         VITE_LEADS_URL: ${VITE_LEADS_URL:-}
-        VITE_SALES_EMAIL: ${VITE_SALES_EMAIL:-}
+        VITE_SALES_EMAIL: ${VITE_SALES_EMAIL:-sales@faberinfinite.com}
     restart: unless-stopped
     # Host-only bind; host nginx proxies vsm.faberinfinite.com here.
     # 3000 = lfd-studio, 3100 = lfdcloud, 3110 = vsm4 app, 3120 = this site.

@@ -13,7 +13,7 @@ export const LEGAL_ENTITY = {
   legalName: '[Registered company name, e.g. Faber Infinite Pvt. Ltd.]',
   brandName: 'Faber Infinite',
   address: '[Registered office address, City, State, PIN, India]',
-  email: '[support email]',
+  email: 'sales@faberinfinite.com',
   phone: '[support phone number]',
   gstin: '[GSTIN]',
   jurisdictionCity: '[City]',
