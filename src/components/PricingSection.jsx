@@ -33,7 +33,7 @@ export const PricingSection = ({ onOpenTrial }) => {
     },
     {
       q: 'Who is the Professional plan designed for?',
-      a: 'The Professional plan is our recommended starting plan for individual Lean professionals and consultants. It includes 1 user, 10 active VSM projects, multiple project workspaces, complete Current State Map and Future State Map generation, Smart Improve with AI recommendations, 150 AI credits/month, complete FSPlanner, PDF and Excel exports, project history, client sharing, and standard support.'
+      a: 'The Professional plan is our recommended starting plan for individual Lean professionals and consultants. It includes 1 user, 10 active VSM projects, multiple project workspaces, complete Current State Map and Future State Map generation, Smart Improve with AI recommendations, 150 AI credits/month, complete FSPlanner, PDF and Excel exports, project history, and standard support.'
     },
     {
       q: 'What additional capabilities does the Professional Plus plan offer?',
@@ -58,7 +58,7 @@ export const PricingSection = ({ onOpenTrial }) => {
     { name: 'Smart Improve / AI Kaizen', free: '5 AI recommendations/mo', pro: 'Smart Improve (150 credits/mo)', business: 'Advanced Smart Improve (500 credits/mo)', enterprise: 'Custom AI credit allocation' },
     { name: 'FSPlanner Engine', free: 'Future State Planner', pro: 'Complete FSPlanner', business: 'Complete FSPlanner suite', enterprise: 'Custom enterprise modeling' },
     { name: 'Workspaces & Collaboration', free: 'Single workspace', pro: 'Multiple project workspaces', business: 'Multiple project workspaces & team collab', enterprise: 'Multiple plant & org administration' },
-    { name: 'Project Management & Sharing', free: '—', pro: 'Project history & client sharing', business: 'Centralized mgmt & shared plans', enterprise: 'Organization-level administration' },
+    { name: 'Project Management & Sharing', free: '—', pro: 'Project history', business: 'Centralized mgmt & shared plans', enterprise: 'Organization-level administration' },
     { name: 'Access Management', free: '—', pro: '—', business: 'Role-based access', enterprise: 'Advanced access management' },
     { name: 'Export Capabilities', free: '—', pro: 'PDF and Excel exports', business: 'Advanced reports & presentations', enterprise: 'Custom integrations & SLA' },
     { name: 'Support Level', free: 'Standard', pro: 'Standard support', business: 'Priority support', enterprise: 'Dedicated support and SLA' }

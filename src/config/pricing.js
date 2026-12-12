@@ -110,7 +110,6 @@ export const PRICING_CONFIG = {
         'Complete FSPlanner',
         'PDF and Excel exports',
         'Project history',
-        'Client sharing',
         'Standard support'
       ]
     },
