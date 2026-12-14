@@ -17,7 +17,6 @@ function buildNotFoundHtml(base) {
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <style>
       body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #fff; color: #111; display: grid; place-items: center; min-height: 100vh; padding: 24px; text-align: center; }
-      @media (prefers-color-scheme: dark) { body { background: #0D0D0D; color: #fff; } a.btn { background: #fff; color: #000; } }
       main { max-width: 440px; }
       h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; margin: 0 0 12px; }
       p { color: #666; line-height: 1.6; margin: 0 0 24px; }

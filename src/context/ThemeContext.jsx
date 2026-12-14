@@ -10,8 +10,8 @@ export const ThemeProvider = ({ children }) => {
   const [theme, setThemeState] = useState(() => {
     if (typeof window === 'undefined') return 'light';
     const stored = localStorage.getItem('vsm4_theme') || localStorage.getItem('nexvsm_theme');
-    if (stored === 'dark' || stored === 'light') return stored;
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    // Light is the default; dark only applies when the visitor chose it with the toggle.
+    return stored === 'dark' ? 'dark' : 'light';
   });
 
   const updateFavicon = (themeMode) => {
@@ -26,6 +26,9 @@ export const ThemeProvider = ({ children }) => {
 
   const applyTheme = (newTheme) => {
     const root = document.documentElement;
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', newTheme === 'dark' ? '#0D0D0D' : '#FFFFFF');
     if (newTheme === 'dark') {
       root.classList.add('dark');
       root.classList.remove('light');
@@ -51,23 +54,8 @@ export const ThemeProvider = ({ children }) => {
     setTheme(theme === 'dark' ? 'light' : 'dark');
   };
 
-  // Listen to browser / system preference changes
   useEffect(() => {
     applyTheme(theme);
-
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    const handleChange = (e) => {
-      // If user has not explicitly locked a theme in localStorage, or update automatically
-      const stored = localStorage.getItem('vsm4_theme') || localStorage.getItem('nexvsm_theme');
-      if (!stored) {
-        const systemTheme = e.matches ? 'dark' : 'light';
-        setThemeState(systemTheme);
-        applyTheme(systemTheme);
-      }
-    };
-
-    mediaQuery.addEventListener('change', handleChange);
-    return () => mediaQuery.removeEventListener('change', handleChange);
   }, [theme]);
 
   return (
