@@ -41,7 +41,7 @@ function useMobileLayout() {
   return mobile;
 }
 
-export function App() {
+export function App({ ssr = false }) {
   const hash = useHash();
   const mobileLayout = useMobileLayout();
   const policy = hash.startsWith('#/') ? findPolicy(hash.slice(2)) : null;
@@ -61,13 +61,14 @@ export function App() {
     if (!id) return;
     // 'instant': the page-wide smooth scrolling gets interrupted while the home
     // sections are still mounting, leaving the page stuck near the top.
-    // #csm / #smart-improve / #fsm are steps of the desktop scroll story (it scrolls to them
-    // itself); on phones, where that story isn't shown, they go to the product showcase.
-    const PRODUCT_STEPS = ['csm', 'smart-improve', 'fsm'];
+    // #csm / #smart-improve / #fsm / #features are steps of the desktop scroll story (it scrolls
+    // to them itself); on phones, where that story isn't shown, they go to the showcase/features.
+    const PRODUCT_STEPS = ['csm', 'smart-improve', 'fsm', 'features'];
     const raf = requestAnimationFrame(() => {
       if (PRODUCT_STEPS.includes(id)) {
-        if (mobileLayout || !document.querySelector('section[aria-label="VSM 4.0 overview"]')) {
-          document.getElementById('product-showcase')?.scrollIntoView({ behavior: 'instant' });
+        if (mobileLayout || !document.querySelector('section[aria-label="iVSM overview"]')) {
+          const targetId = id === 'features' ? 'features' : 'product-showcase';
+          document.getElementById(targetId)?.scrollIntoView({ behavior: 'instant' });
         }
         return;
       }
@@ -84,7 +85,7 @@ export function App() {
 
   // Trial buttons go to the app's self-serve sign-up; paid plan buttons go there
   // too but carry the plan, so the app opens the Razorpay checkout after sign-in.
-  // Only demo and sales requests open the contact modal.
+  // Demo and sales requests (Enterprise, and plans marked contactSales) open the contact modal.
   const handleOpenTrial = (data = {}) => {
     if (data.mode === 'demo') {
       handleOpenDemo(data);
@@ -132,12 +133,14 @@ export function App() {
         {policy ? (
           <LegalPage policy={policy} />
         ) : isAbout ? (
-          /* About: the brand story — what the logo means, and who builds VSM 4.0 */
+          /* About: the brand story — what the logo means, and who builds iVSM */
           <ScrollStory key="about" story={STORIES.about} onOpenTrial={handleOpenTrial} />
         ) : (
         <>
         {/* 2. 3D scroll story: glass intro → hero → CSM / Improve / FSM → feature cards */}
-        {mobileLayout ? (
+        {ssr ? (
+          <MobileStory ssr onOpenTrial={handleOpenTrial} />
+        ) : mobileLayout ? (
           <MobileStory key="landing-mobile" onOpenTrial={handleOpenTrial} />
         ) : (
           <ScrollStory key="landing" story={STORIES.landing} onOpenTrial={handleOpenTrial} onIntroChange={setIntroActive} />
@@ -164,7 +167,7 @@ export function App() {
           onOpenTrial={handleOpenTrial}
         />
 
-        {/* 8. Pre-Footer Banner Card: Footnote + "Try VSM 4.0 today"  */}
+        {/* 8. Pre-Footer Banner Card: Footnote + "Try iVSM today"  */}
         <TryVsmBanner
           onOpenTrial={handleOpenTrial}
         />

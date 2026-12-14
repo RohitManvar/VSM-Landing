@@ -1,9 +1,18 @@
-// Where the VSM 4.0 web app lives. Set VITE_APP_URL at build time for production
-// (e.g. VITE_APP_URL=https://app.example.com); the default is the local dev app.
-export const APP_URL = (import.meta.env.VITE_APP_URL || 'http://127.0.0.1:3011').replace(/\/+$/, '');
+// Where the iVSM web app lives. Set VITE_APP_URL at build time for production
+// (e.g. VITE_APP_URL=https://app.vsm.faberinfinite.com); dev falls back to the local app.
+const DEFAULT_APP_URL =
+  import.meta.env.PROD || typeof window === 'undefined'
+    ? 'https://app.vsm.faberinfinite.com'
+    : 'http://127.0.0.1:3011';
+const DEFAULT_SITE_URL =
+  import.meta.env.PROD || typeof window === 'undefined'
+    ? 'https://vsm.faberinfinite.com'
+    : 'http://127.0.0.1:3120';
 
-// Landing page URL used by the VSM 4.0 brand link.
-export const SITE_URL = (import.meta.env.VITE_SITE_URL || 'http://127.0.0.1:3120').replace(/\/+$/, '');
+export const APP_URL = (import.meta.env.VITE_APP_URL || DEFAULT_APP_URL).replace(/\/+$/, '');
+
+// Landing page URL used by the iVSM brand link.
+export const SITE_URL = (import.meta.env.VITE_SITE_URL || DEFAULT_SITE_URL).replace(/\/+$/, '');
 
 export const APP_LOGIN_URL = `${APP_URL}/login`;
 // Self-serve free trial sign-up (creates the account + organization after email verification).

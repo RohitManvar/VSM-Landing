@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Check, ChevronRight, ChevronDown, ChevronUp, Sparkles, HelpCircle } from 'lucide-react';
 import { PRICING_CONFIG, formatPrice, getCurrencySymbol } from '../config/pricing';
+import { VSM_FAQS } from '../config/faq';
 import { ScrollReveal } from './ScrollReveal';
 import { useTheme } from '../context/ThemeContext';
 import { detectVisitorCurrency, visitorCurrency } from '../config/visitorCurrency';
@@ -11,6 +12,14 @@ export const PricingSection = ({ onOpenTrial }) => {
   const [currency, setCurrency] = useState(visitorCurrency); // 'INR' | 'USD'
   const [billingCycle, setBillingCycle] = useState('monthly'); // 'monthly' | 'annual'
   const [openFaqIndex, setOpenFaqIndex] = useState(null);
+  const [compareOpen, setCompareOpen] = useState(false);
+  const compareRef = useRef(null);
+
+  const toggleCompare = () => {
+    // Closing removes most of the table above the button, so bring the heading back into view.
+    if (compareOpen) compareRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setCompareOpen(!compareOpen);
+  };
 
   useEffect(() => {
     const controller = new AbortController();
@@ -22,35 +31,8 @@ export const PricingSection = ({ onOpenTrial }) => {
     return () => controller.abort();
   }, []);
 
-  const faqs = [
-    {
-      q: 'What is included in the Trial plan?',
-      a: 'The Trial plan is designed for exploring VSM 4.0. It includes 1 user seat, 2 active VSM projects, Current State Map generation, Future State Map generation, 5 AI recommendations/month, and the Future State Planner.'
-    },
-    {
-      q: 'How does the 7-day free trial work, and what happens when it ends?',
-      a: 'The Trial plan offers a 7-day free trial to explore VSM 4.0 with zero credit card required. After 7 days, the trial expires automatically with no automatic payment. You will receive expiry notifications to select a paid subscription (Professional, Professional Plus, or Enterprise), and your project data is safely retained for 30 days under our retention policy.'
-    },
-    {
-      q: 'Who is the Professional plan designed for?',
-      a: 'The Professional plan is our recommended starting plan for individual Lean professionals and consultants. It includes 1 user, 10 active VSM projects, multiple project workspaces, complete Current State Map and Future State Map generation, Smart Improve with AI recommendations, 150 AI credits/month, complete FSPlanner, PDF and Excel exports, project history, and standard support.'
-    },
-    {
-      q: 'What additional capabilities does the Professional Plus plan offer?',
-      a: 'The Professional Plus plan is tailored for manufacturing companies and Lean teams. It includes up to 5 users, 25 active VSM projects, multiple project workspaces, complete Current State Map and Future State Map, advanced Smart Improve, 500 AI credits/month, team collaboration, shared improvement plans, centralized project management, role-based access, advanced reports and presentations, and priority support.'
-    },
-    {
-      q: 'Can I upgrade, downgrade, or cancel anytime?',
-      a: 'Yes. Switch to a higher or lower plan at any time from the Billing page. Paid plans never renew automatically, so you only pay again when you choose to renew, and there is nothing to cancel and no penalty. Annual billing includes a 10% discount.'
-    },
-    {
-      q: 'Is my factory routing and cycle time data kept private?',
-      a: 'Yes. Your maps and process data belong to your organization and are never shared with other customers. AI recommendations are optional. When they run, only the step measurements, step names and your process notes are sent, with project, client, site, supplier and customer names removed first.'
-    }
-  ];
-
   const comparisonRows = [
-    { name: 'Target Audience', free: 'Exploring VSM 4.0', pro: 'Individual Lean Pros & Consultants', business: 'Manufacturing Companies & Lean Teams', enterprise: 'Large Orgs & Consulting Firms' },
+    { name: 'Target Audience', free: 'Exploring iVSM', pro: 'Individual Lean Pros & Consultants', business: 'Manufacturing Companies & Lean Teams', enterprise: 'Large Orgs & Consulting Firms' },
     { name: 'User Seats Included', free: '1 user', pro: '1 user', business: 'Up to 5 users', enterprise: 'Custom user allocation' },
     { name: 'Active VSM Projects', free: '2 active projects', pro: '10 active projects', business: '25 active projects', enterprise: 'Custom project limits' },
     { name: 'Current State Map', free: 'Current State Map generation', pro: 'Complete Current State Map generation', business: 'Complete Current State Map and Future State Map', enterprise: 'Complete Current State Map and Future State Map' },
@@ -60,7 +42,7 @@ export const PricingSection = ({ onOpenTrial }) => {
     { name: 'Workspaces & Collaboration', free: 'Single workspace', pro: 'Multiple project workspaces', business: 'Multiple project workspaces & team collab', enterprise: 'Multiple plant & org administration' },
     { name: 'Project Management & Sharing', free: '—', pro: 'Project history', business: 'Centralized mgmt & shared plans', enterprise: 'Organization-level administration' },
     { name: 'Access Management', free: '—', pro: '—', business: 'Role-based access', enterprise: 'Advanced access management' },
-    { name: 'Export Capabilities', free: '—', pro: 'PDF and Excel exports', business: 'Advanced reports & presentations', enterprise: 'Custom integrations & SLA' },
+    { name: 'Export Capabilities', free: '—', pro: 'PDF and Excel exports, printable formats for analysis', business: 'Advanced reports & presentations, printable formats for analysis', enterprise: 'Custom integrations & SLA' },
     { name: 'Support Level', free: 'Standard', pro: 'Standard support', business: 'Priority support', enterprise: 'Dedicated support and SLA' }
   ];
 
@@ -79,7 +61,7 @@ export const PricingSection = ({ onOpenTrial }) => {
             </h2>
 
             <p className="mt-4 text-base sm:text-lg text-neutral-600 dark:text-neutral-400 font-normal leading-relaxed max-w-xl mx-auto">
-              Choose the right VSM 4.0 plan for your team and scale your continuous improvement journey.
+              Choose the right iVSM plan for your team and scale your continuous improvement journey.
             </p>
 
             {/* Billing Cycle (Monthly / Annual). There is no currency switch: each
@@ -89,6 +71,7 @@ export const PricingSection = ({ onOpenTrial }) => {
               {/* Monthly / Annual Pill Toggle */}
               <div className="inline-flex items-center bg-neutral-100 dark:bg-[#1A1A1A] p-1 rounded-full border border-neutral-200/80 dark:border-neutral-800 shadow-2xs">
                 <button
+                  type="button"
                   onClick={() => setBillingCycle('monthly')}
                   className={`px-5 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-semibold transition-all duration-150 cursor-pointer ${
                     billingCycle === 'monthly'
@@ -99,6 +82,7 @@ export const PricingSection = ({ onOpenTrial }) => {
                   Monthly
                 </button>
                 <button
+                  type="button"
                   onClick={() => setBillingCycle('annual')}
                   className={`px-5 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-semibold transition-all duration-150 flex items-center gap-2 cursor-pointer ${
                     billingCycle === 'annual'
@@ -219,8 +203,9 @@ export const PricingSection = ({ onOpenTrial }) => {
                   {/* Plan Action CTA Button */}
                   <div className="mt-6 pt-4 border-t border-neutral-200/80 dark:border-neutral-800">
                     <button
+                      type="button"
                       onClick={() => onOpenTrial({
-                        mode: plan.isCustom ? 'demo' : (plan.monthlyPrice > 0 ? 'buy' : 'trial'),
+                        mode: plan.isCustom || plan.contactSales ? 'demo' : (plan.monthlyPrice > 0 ? 'buy' : 'trial'),
                         plan: plan.name, planId: plan.id, cycle: billingCycle, currency,
                       })}
                       className={`w-full py-2.5 sm:py-3 rounded-full text-xs font-semibold transition-all duration-150 flex items-center justify-center gap-1 cursor-pointer shadow-xs active:scale-98 ${
@@ -242,7 +227,7 @@ export const PricingSection = ({ onOpenTrial }) => {
         {/* ========================================================================= */}
         {/* COMPREHENSIVE FEATURE COMPARISON TABLE (4 TIERS)                         */}
         {/* ========================================================================= */}
-        <div className="mt-20 sm:mt-24 max-w-5xl mx-auto">
+        <div ref={compareRef} className="mt-20 sm:mt-24 max-w-5xl mx-auto scroll-mt-24">
           <div className="text-center mb-8">
             <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-black dark:text-white">
               Compare plan features
@@ -252,70 +237,119 @@ export const PricingSection = ({ onOpenTrial }) => {
             </p>
           </div>
 
-          <div className="sm:hidden text-right text-[11px] font-mono text-neutral-400 dark:text-neutral-500 mb-2">
-            Swipe horizontally to compare →
+          {compareOpen && (
+            <div className="sm:hidden text-right text-[11px] font-mono text-neutral-400 dark:text-neutral-500 mb-2">
+              Swipe horizontally to compare →
+            </div>
+          )}
+
+          {/* Closed: the first rows fade out as a preview. Every row stays in the HTML for search engines. */}
+          <div className={`relative grid transition-[grid-template-rows] duration-500 ease-out motion-reduce:transition-none ${compareOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
+            <div
+              id="plan-comparison"
+              className={`min-w-0 min-h-[230px] overflow-y-hidden rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-[#FBFBFC] dark:bg-[#141414] ${compareOpen ? 'overflow-x-auto' : 'overflow-x-hidden'}`}
+            >
+              <table className="w-full min-w-[680px] text-left border-collapse text-xs sm:text-[13px]">
+                <caption className="sr-only">
+                  iVSM plan feature comparison across Trial, Professional, Professional Plus, and Enterprise tiers
+                </caption>
+                <thead>
+                  <tr className="border-b border-neutral-200 dark:border-neutral-800 bg-neutral-100/70 dark:bg-[#1A1A1A]/70 text-black dark:text-white font-bold">
+                    <th scope="col" className="py-3.5 px-4 font-mono uppercase tracking-wider text-[11px] sticky left-0 z-10 bg-neutral-100 dark:bg-[#1A1A1A] border-r border-neutral-200/70 dark:border-neutral-800/70 md:static md:bg-transparent md:border-r-0">Capability</th>
+                    <th scope="col" className="py-3.5 px-3">01. Trial</th>
+                    <th scope="col" className="py-3.5 px-3 font-semibold text-emerald-600 dark:text-emerald-400">02. Professional (Recommended)</th>
+                    <th scope="col" className="py-3.5 px-3">03. Professional Plus</th>
+                    <th scope="col" className="py-3.5 px-3">04. Enterprise</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-neutral-200/70 dark:divide-neutral-800/70 text-neutral-700 dark:text-neutral-300 font-sans">
+                  {comparisonRows.map((row, rIdx) => (
+                    <tr key={rIdx} className="hover:bg-neutral-100/50 dark:hover:bg-neutral-800/50 transition-colors">
+                      <th scope="row" className="py-3 px-4 font-medium text-black dark:text-white sticky left-0 z-10 bg-[#FBFBFC] dark:bg-[#141414] border-r border-neutral-200/70 dark:border-neutral-800/70 md:static md:bg-transparent md:border-r-0">{row.name}</th>
+                      <td className="py-3 px-3">{row.free}</td>
+                      <td className="py-3 px-3 font-semibold text-emerald-700 dark:text-emerald-300">{row.pro}</td>
+                      <td className="py-3 px-3">{row.business}</td>
+                      <td className="py-3 px-3 font-medium text-black dark:text-white">{row.enterprise}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {!compareOpen && (
+              <div
+                aria-hidden="true"
+                onClick={toggleCompare}
+                className="absolute inset-0 z-20 cursor-pointer rounded-2xl bg-gradient-to-b from-transparent via-white/70 to-white dark:via-[#0D0D0D]/70 dark:to-[#0D0D0D]"
+              />
+            )}
           </div>
 
-          <div className="overflow-x-auto rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-[#FBFBFC] dark:bg-[#141414]">
-            <table className="w-full min-w-[680px] text-left border-collapse text-xs sm:text-[13px]">
-              <thead>
-                <tr className="border-b border-neutral-200 dark:border-neutral-800 bg-neutral-100/70 dark:bg-[#1A1A1A]/70 text-black dark:text-white font-bold">
-                  <th className="py-3.5 px-4 font-mono uppercase tracking-wider text-[11px] sticky left-0 z-10 bg-neutral-100 dark:bg-[#1A1A1A] border-r border-neutral-200/70 dark:border-neutral-800/70 md:static md:bg-transparent md:border-r-0">Capability</th>
-                  <th className="py-3.5 px-3">01. Trial</th>
-                  <th className="py-3.5 px-3 font-semibold text-emerald-600 dark:text-emerald-400">02. Professional (Recommended)</th>
-                  <th className="py-3.5 px-3">03. Professional Plus</th>
-                  <th className="py-3.5 px-3">04. Enterprise</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-neutral-200/70 dark:divide-neutral-800/70 text-neutral-700 dark:text-neutral-300 font-sans">
-                {comparisonRows.map((row, rIdx) => (
-                  <tr key={rIdx} className="hover:bg-neutral-100/50 dark:hover:bg-neutral-800/50 transition-colors">
-                    <td className="py-3 px-4 font-medium text-black dark:text-white sticky left-0 z-10 bg-[#FBFBFC] dark:bg-[#141414] border-r border-neutral-200/70 dark:border-neutral-800/70 md:static md:bg-transparent md:border-r-0">{row.name}</td>
-                    <td className="py-3 px-3">{row.free}</td>
-                    <td className="py-3 px-3 font-semibold text-emerald-700 dark:text-emerald-300">{row.pro}</td>
-                    <td className="py-3 px-3">{row.business}</td>
-                    <td className="py-3 px-3 font-medium text-black dark:text-white">{row.enterprise}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className={`relative z-30 flex justify-center ${compareOpen ? 'mt-6' : '-mt-8'}`}>
+            <button
+              type="button"
+              aria-expanded={compareOpen}
+              aria-controls="plan-comparison"
+              onClick={toggleCompare}
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-semibold bg-white dark:bg-[#1E1E1E] text-black dark:text-white border border-neutral-300 dark:border-neutral-700 shadow-sm hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+            >
+              {compareOpen ? 'Show less' : 'See full comparison'}
+              {compareOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+            </button>
           </div>
         </div>
 
         {/* ========================================================================= */}
         {/* FREQUENTLY ASKED QUESTIONS (FAQ) ACCORDION                                */}
         {/* ========================================================================= */}
-        <div id="faq" className="mt-20 sm:mt-24 max-w-3xl mx-auto">
+        <div id="faq" className="mt-20 sm:mt-24 max-w-3xl mx-auto scroll-mt-24">
           <div className="text-center mb-8">
-            <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-black dark:text-white">
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-black dark:text-white">
               Frequently asked questions
-            </h3>
+            </h2>
+            <p className="text-sm text-neutral-600 dark:text-neutral-400 mt-1.5">
+              Clear answers on Value Stream Mapping, Lean KPIs, exports, pricing, and data privacy.
+            </p>
           </div>
 
           <div className="space-y-3 text-left">
-            {faqs.map((faq, fIdx) => (
-              <div
-                key={fIdx}
-                className="rounded-2xl border border-neutral-200/80 dark:border-neutral-800/80 bg-white dark:bg-[#141414] overflow-hidden"
-              >
-                <button
-                  onClick={() => setOpenFaqIndex(openFaqIndex === fIdx ? null : fIdx)}
-                  className="w-full py-4 px-5 text-left font-semibold text-sm sm:text-[15px] flex items-center justify-between gap-4 text-black dark:text-white cursor-pointer hover:bg-neutral-50 dark:hover:bg-neutral-800/50 transition-colors"
+            {VSM_FAQS.map((faq, fIdx) => {
+              const isOpen = openFaqIndex === fIdx;
+              const answerId = `faq-answer-${fIdx}`;
+              return (
+                <div
+                  key={faq.q}
+                  className="rounded-2xl border border-neutral-200/80 dark:border-neutral-800/80 bg-white dark:bg-[#141414] overflow-hidden"
                 >
-                  <span>{faq.q}</span>
-                  {openFaqIndex === fIdx ? (
-                    <ChevronUp className="w-4 h-4 text-neutral-500 shrink-0" />
-                  ) : (
-                    <ChevronDown className="w-4 h-4 text-neutral-500 shrink-0" />
-                  )}
-                </button>
-                {openFaqIndex === fIdx && (
-                  <div className="px-5 pb-4 pt-1 text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed border-t border-neutral-100 dark:border-neutral-800/60 animate-in fade-in duration-150">
-                    {faq.a}
+                  <h3>
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      aria-controls={answerId}
+                      onClick={() => setOpenFaqIndex(isOpen ? null : fIdx)}
+                      className="w-full py-4 px-5 text-left font-semibold text-sm sm:text-[15px] flex items-center justify-between gap-4 text-black dark:text-white cursor-pointer hover:bg-neutral-50 dark:hover:bg-neutral-800/50 transition-colors"
+                    >
+                      <span>{faq.q}</span>
+                      {isOpen ? (
+                        <ChevronUp className="w-4 h-4 text-neutral-500 shrink-0" />
+                      ) : (
+                        <ChevronDown className="w-4 h-4 text-neutral-500 shrink-0" />
+                      )}
+                    </button>
+                  </h3>
+                  <div
+                    id={answerId}
+                    aria-hidden={!isOpen}
+                    className={`grid transition-all duration-200 ease-out ${isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
+                  >
+                    <div className="overflow-hidden">
+                      <p className="px-5 pb-4 pt-2 text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed border-t border-neutral-100 dark:border-neutral-800/60">
+                        {faq.a}
+                      </p>
+                    </div>
                   </div>
-                )}
-              </div>
-            ))}
+                </div>
+              );
+            })}
           </div>
         </div>
 

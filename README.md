@@ -1,3 +1,3 @@
 # VSM-Landing
 
-Landing page for VSM 4.0.
+Landing page for iVSM.

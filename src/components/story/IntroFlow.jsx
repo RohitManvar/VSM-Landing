@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { AlertTriangle, Sparkles, TrendingDown, Timer } from 'lucide-react';
 
-// The intro's "old way → VSM 4.0" story around the still glass logo.
+// The intro's "old way → iVSM" story around the still glass logo.
 // Left: how value stream maps are usually made (paper, sticky notes, whiteboards, generic
 // drag-and-drop shapes). Those drift into the logo and vanish. Right: what comes out of
-// VSM 4.0 — calculated boxes, AI findings and real numbers (from the GR-24 example).
+// iVSM — calculated boxes, AI findings and real numbers (from the GR-24 example).
 // The logo itself never moves; only the content flows through it.
 
 const NAV_HEIGHT = 60;
@@ -81,7 +81,7 @@ function DragDropTool() {
   );
 }
 
-// ---------- VSM 4.0 (right) ----------
+// ---------- iVSM (right) ----------
 
 function ProcessCard() {
   return (
@@ -242,7 +242,7 @@ export function IntroFlow({ visible }) {
         drag-and-drop shapes
       </div>
       <div className="hidden sm:block absolute right-[5%] top-[52%] text-[12px] text-neutral-500 dark:text-neutral-400 text-right">
-        <span className="font-semibold text-neutral-700 dark:text-neutral-300">VSM 4.0</span> · calculated, connected,
+        <span className="font-semibold text-neutral-700 dark:text-neutral-300">iVSM</span> · calculated, connected,
         AI-powered
       </div>
     </div>

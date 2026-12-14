@@ -16,7 +16,8 @@ import {
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { COMPANY_URL } from '../../config/app';
-import { STORY_FEATURES, smooth } from './storyContent';
+import { VsmMarkSvg } from '../VsmLogo';
+import { INTRO_SENTENCE, STORY_FEATURES, smooth } from './storyContent';
 import { LEAD_TIME_REDUCTION, MAP_STEP_COPY, MAP_STEP_SCREENS, SCREEN_FOCUS, VSM_EXAMPLE } from './vsmExample';
 
 const HeroLogoScene = lazy(() =>
@@ -79,22 +80,19 @@ function HeroLogoSvgFallback({ flipped, onFlip }) {
     <button
       type="button"
       onClick={onFlip}
-      aria-label={flipped ? 'Flip the logo back to VSM 4.0' : 'Flip the logo to see who builds VSM 4.0'}
+      aria-label={flipped ? 'Flip the logo back to iVSM' : 'Flip the logo to see who builds iVSM'}
       className="w-full h-full flex items-center justify-center cursor-pointer focus:outline-none"
     >
       {flipped ? (
-        <img src="/assets/faber-logo.png" alt="Faber Infinite" className="max-w-[200px] h-auto object-contain" />
+        <img
+          src="/assets/faber-logo.png"
+          alt="Faber Infinite"
+          width={1283}
+          height={332}
+          className="max-w-[200px] h-auto object-contain"
+        />
       ) : (
-        <svg viewBox="0 0 72 72" fill="none" className="w-44 h-44 sm:w-52 sm:h-52 text-black dark:text-white">
-          <g stroke="currentColor" strokeWidth="5.2" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="38" cy="20" r="8" />
-            <circle cx="21" cy="40" r="8" />
-            <circle cx="51" cy="52" r="8" />
-            <path d="M31 23 C 26 27, 24 32, 23 33" />
-            <path d="M26 46 C 33 50, 42 52, 44 52" />
-            <path d="M49 45 C 47 37, 44 29, 43 27" />
-          </g>
-        </svg>
+        <VsmMarkSvg />
       )}
     </button>
   );
@@ -103,10 +101,15 @@ function HeroLogoSvgFallback({ flipped, onFlip }) {
 function HeroLogo3D({ flipped, onFlipChange, dark }) {
   const containerRef = useRef(null);
   const flipApiRef = useRef(null);
+  const [mounted, setMounted] = useState(false);
   const [inView, setInView] = useState(true);
   const [tabVisible, setTabVisible] = useState(() =>
     typeof document === 'undefined' ? true : !document.hidden
   );
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     const onVis = () => setTabVisible(!document.hidden);
@@ -135,26 +138,34 @@ function HeroLogo3D({ flipped, onFlipChange, dark }) {
     }
   };
 
+  const fallback = (
+    <HeroLogoSvgFallback flipped={flipped} onFlip={() => onFlipChange((prev) => !prev)} />
+  );
+
   return (
     <div ref={containerRef} className="w-full flex flex-col items-center">
       <div className="relative w-full max-w-[290px] h-[220px] sm:max-w-[350px] sm:h-[270px] md:max-w-none md:h-[340px]">
-        <LogoErrorBoundary fallback={<HeroLogoSvgFallback flipped={flipped} onFlip={() => onFlipChange((prev) => !prev)} />}>
-          <Suspense fallback={null}>
-            <HeroLogoScene
-              dark={dark}
-              active={active}
-              flipApiRef={flipApiRef}
-              onFlipChange={onFlipChange}
-            />
-          </Suspense>
-        </LogoErrorBoundary>
+        {mounted ? (
+          <LogoErrorBoundary fallback={fallback}>
+            <Suspense fallback={fallback}>
+              <HeroLogoScene
+                dark={dark}
+                active={active}
+                flipApiRef={flipApiRef}
+                onFlipChange={onFlipChange}
+              />
+            </Suspense>
+          </LogoErrorBoundary>
+        ) : (
+          fallback
+        )}
       </div>
 
       <button
         type="button"
         onClick={triggerFlip}
-        aria-label={flipped ? 'Flip the logo back to VSM 4.0' : 'Flip the logo to see who builds VSM 4.0'}
-        className="mt-1 inline-flex items-center gap-1.5 text-xs font-medium text-neutral-500 dark:text-neutral-400 opacity-[0.55] hover:opacity-100 transition-opacity cursor-pointer"
+        aria-label={flipped ? 'Flip the logo back to iVSM' : 'Flip the logo to see who builds iVSM'}
+        className="-mt-1 px-3 py-2.5 inline-flex items-center gap-1.5 text-xs font-medium text-neutral-500 dark:text-neutral-400 opacity-[0.55] hover:opacity-100 transition-opacity cursor-pointer"
       >
         <Rotate3d className="w-3.5 h-3.5" />
         <span>{flipped ? 'flip back' : 'drag to flip'}</span>
@@ -163,7 +174,7 @@ function HeroLogo3D({ flipped, onFlipChange, dark }) {
   );
 }
 
-function MobileZoomedScreen({ screen, focus, zoomed, onExpand }) {
+function MobileZoomedScreen({ screen, focus, zoomed, onExpand, isActive = true }) {
   const aspect = screen.w / screen.h;
   const frameAspect = 16 / 10;
   const box =
@@ -206,7 +217,15 @@ function MobileZoomedScreen({ screen, focus, zoomed, onExpand }) {
           willChange: 'transform'
         }}
       >
-        <img src={screen.src} alt={screen.alt} className="absolute inset-0 w-full h-full" />
+        <img
+          src={screen.src}
+          alt={screen.alt}
+          width={screen.w}
+          height={screen.h}
+          loading={isActive ? 'eager' : 'lazy'}
+          decoding="async"
+          className="absolute inset-0 w-full h-full"
+        />
 
         {focus.box && (
           <div
@@ -236,7 +255,7 @@ function MobileZoomedScreen({ screen, focus, zoomed, onExpand }) {
               <div style={{ transform: `scale(${1 / z})`, transformOrigin: '0 0' }}>
                 <span className={`absolute -left-1.5 -top-1.5 w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full ${PIN_TONES[pin.tone]} ring-4 ring-white/80`} />
                 <span
-                  className={`absolute top-0 -translate-y-1/2 rounded-2xl px-2 py-0.5 sm:px-2.5 sm:py-1 text-[9px] sm:text-[10px] font-semibold leading-tight text-white shadow-lg ${PIN_TONES[pin.tone]} ${
+                  className={`absolute top-0 -translate-y-1/2 rounded-2xl px-2 py-0.5 sm:px-2.5 sm:py-1 text-[10px] font-semibold leading-tight text-white shadow-lg ${PIN_TONES[pin.tone]} ${
                     tightLeft
                       ? 'w-max max-w-[82px] sm:max-w-[112px] text-center'
                       : 'w-max max-w-[130px] sm:max-w-[175px]'
@@ -298,14 +317,21 @@ function ScreenLightbox({ screen, onClose }) {
           </button>
         </div>
         <div className="bg-[#F8F9FB] max-h-[78vh] overflow-auto">
-          <img src={screen.src} alt={screen.alt} className="min-w-[680px] sm:min-w-0 w-full h-auto" />
+          <img
+            src={screen.src}
+            alt={screen.alt}
+            width={screen.w}
+            height={screen.h}
+            decoding="async"
+            className="min-w-[680px] sm:min-w-0 w-full h-auto"
+          />
         </div>
       </div>
     </div>
   );
 }
 
-export const MobileStory = ({ onOpenTrial }) => {
+export const MobileStory = ({ onOpenTrial, ssr = false }) => {
   const { theme } = useTheme();
   const [flipped, setFlipped] = useState(false);
   const [activeStep, setActiveStep] = useState('csm');
@@ -346,11 +372,7 @@ export const MobileStory = ({ onOpenTrial }) => {
     };
   }, []);
 
-  const copy = MAP_STEP_COPY[activeStep];
   const screen = MAP_STEP_SCREENS[activeStep];
-  const focuses = SCREEN_FOCUS[activeStep];
-  const focus = focuses[Math.min(activeStep === 'improve' ? finding : 0, focuses.length - 1)];
-  const stepIndex = STEP_ORDER.indexOf(activeStep);
   const swap = (on) => ({
     gridArea: '1 / 1',
     opacity: on ? 1 : 0,
@@ -361,8 +383,20 @@ export const MobileStory = ({ onOpenTrial }) => {
 
   return (
     <>
+      {ssr && (
+        <section
+          className="hidden lg:flex flex-col items-center justify-center min-h-[calc(100vh-60px)] px-8 text-center bg-white dark:bg-[#0D0D0D] text-black dark:text-white"
+          aria-label="iVSM introduction"
+        >
+          <VsmMarkSvg className="w-40 h-40 text-black dark:text-white mb-6" />
+          <p className="max-w-3xl text-4xl xl:text-5xl font-extrabold tracking-[-0.035em] leading-[1.08] text-black dark:text-white">
+            {INTRO_SENTENCE}
+          </p>
+        </section>
+      )}
+
       {/* 1. HERO (Matches desktop ScrollStory hero + 3D Faber Infinite flip) */}
-      <section className="relative pt-6 pb-12 sm:pt-12 sm:pb-16 md:py-16 bg-white dark:bg-[#0D0D0D] text-black dark:text-white transition-colors duration-200 overflow-hidden">
+      <section className={`${ssr ? 'lg:hidden ' : ''}relative pt-6 pb-12 sm:pt-12 sm:pb-16 md:py-16 bg-white dark:bg-[#0D0D0D] text-black dark:text-white transition-colors duration-200 overflow-hidden`}>
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.03),transparent_65%)] dark:bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.045),transparent_65%)]" />
 
         <div className="relative max-w-6xl mx-auto px-4 sm:px-8">
@@ -393,7 +427,7 @@ export const MobileStory = ({ onOpenTrial }) => {
                     </span>
                   </h2>
                   <p className="mt-4 sm:mt-5 text-base sm:text-lg text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-xl mx-auto md:mx-0">
-                    Lean transformation specialists in global operational excellence. VSM 4.0 puts their value stream
+                    Lean transformation specialists in global operational excellence. iVSM puts their value stream
                     mapping practice into one digital platform for your team.
                   </p>
                   <a
@@ -411,6 +445,7 @@ export const MobileStory = ({ onOpenTrial }) => {
 
               <div className="mt-7 sm:mt-8 flex flex-wrap items-center justify-center md:justify-start gap-5">
                 <button
+                  type="button"
                   onClick={() => onOpenTrial({ mode: 'trial' })}
                   className="px-7 py-3 rounded-full font-semibold text-sm shadow-md active:scale-98 cursor-pointer bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 transition-colors"
                 >
@@ -422,7 +457,7 @@ export const MobileStory = ({ onOpenTrial }) => {
                     e.preventDefault();
                     scrollToWithNav(document.getElementById('features'));
                   }}
-                  className="text-sm font-medium flex items-center gap-1 group py-1 text-black hover:text-neutral-700 dark:text-white dark:hover:text-neutral-300 cursor-pointer"
+                  className="text-sm font-medium flex items-center gap-1 group py-2.5 text-black hover:text-neutral-700 dark:text-white dark:hover:text-neutral-300 cursor-pointer"
                 >
                   <span>Explore features</span>
                   <ArrowDown className="w-4 h-4 group-hover:translate-y-0.5 transition-transform" />
@@ -441,19 +476,27 @@ export const MobileStory = ({ onOpenTrial }) => {
         <div className="max-w-5xl mx-auto px-4 sm:px-8">
           {/* Step Switcher Pills */}
           <div className="flex flex-wrap items-center justify-between gap-3 mb-6 sm:mb-8">
-            <div className="inline-flex items-center gap-1 p-1 rounded-full bg-neutral-100 dark:bg-[#171717] border border-neutral-200/80 dark:border-neutral-800">
+            <div
+              role="tablist"
+              aria-label="Value stream mapping workflow steps"
+              className="inline-flex items-center gap-1 p-1 rounded-full bg-neutral-100 dark:bg-[#171717] border border-neutral-200/80 dark:border-neutral-800"
+            >
               {STEP_ORDER.map((key, idx) => {
                 const active = activeStep === key;
                 return (
                   <button
                     key={key}
                     type="button"
+                    role="tab"
+                    id={`tab-${key}`}
+                    aria-selected={active}
+                    aria-controls={`panel-${key}`}
                     onClick={() => {
                       setActiveStep(key);
                       setFinding(0);
                       setZoomed(true);
                     }}
-                    className={`px-2.5 sm:px-4 py-1.5 rounded-full text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                    className={`px-2.5 sm:px-4 py-2.5 sm:py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
                       active
                         ? STEP_ACCENTS[key].pillActive
                         : 'text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white'
@@ -468,147 +511,169 @@ export const MobileStory = ({ onOpenTrial }) => {
             <button
               type="button"
               onClick={() => setZoomed((z) => !z)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-neutral-200 dark:border-neutral-800 text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-[#171717] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full border border-neutral-200 dark:border-neutral-800 text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-[#171717] transition-colors cursor-pointer"
             >
               {zoomed ? <ZoomOut className="w-3.5 h-3.5" /> : <ZoomIn className="w-3.5 h-3.5" />}
               <span>{zoomed ? 'Full stream' : 'Focus view'}</span>
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-7 md:gap-8 items-start">
-            {/* Screen Window (GR-24 capture) */}
-            <div className="md:col-span-7">
-              <div className="mb-2.5 flex items-center gap-2 text-xs font-medium text-neutral-700 dark:text-neutral-300">
-                <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${screen.dot}`} />
-                <span>{screen.hint}</span>
-              </div>
+          <div className={ssr ? 'space-y-12' : ''}>
+            {STEP_ORDER.map((key, idx) => {
+              const isActive = ssr || activeStep === key;
+              const stepCopy = MAP_STEP_COPY[key];
+              const stepScreen = MAP_STEP_SCREENS[key];
+              const focuses = SCREEN_FOCUS[key];
+              const stepFocus = focuses[Math.min(key === 'improve' ? finding : 0, focuses.length - 1)];
 
-              <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#141414] shadow-[0_20px_50px_-20px_rgba(0,0,0,0.22)] overflow-hidden">
-                <div className="h-9 sm:h-10 px-3 sm:px-4 flex items-center gap-2 border-b border-neutral-200/80 dark:border-neutral-800 bg-neutral-50 dark:bg-[#1A1A1A]">
-                  <div className="flex gap-1.5 shrink-0">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#FF5F56]" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#FFBD2E]" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#27C93F]" />
-                  </div>
-                  <div className="flex-1 flex items-center justify-center gap-1.5 text-[11px] font-medium min-w-0">
-                    <span className={`px-2.5 py-0.5 rounded-full whitespace-nowrap ${screen.tone}`}>
-                      {screen.label}
-                    </span>
-                  </div>
-                  <span className="w-8 sm:w-10 shrink-0" />
-                </div>
-
-                <MobileZoomedScreen
-                  screen={screen}
-                  focus={focus}
-                  zoomed={zoomed}
-                  onExpand={() => setLightboxOpen(true)}
-                />
-              </div>
-            </div>
-
-            {/* Step Copy, Stats & Findings */}
-            <div className="md:col-span-5 text-left">
-              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 mb-2.5 text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400">
-                <span>{VSM_EXAMPLE.context}</span>
-                <span className="h-px w-5 bg-neutral-300 dark:bg-neutral-700" />
-                <span className="whitespace-nowrap">0{stepIndex + 1} / 03</span>
-              </div>
-
-              <h2 className={`text-4xl sm:text-5xl font-extrabold tracking-[-0.04em] leading-none ${copy.textClass}`}>
-                {copy.word}
-              </h2>
-              <p className="mt-3 text-xl sm:text-2xl font-bold tracking-tight text-black dark:text-white">
-                {copy.headline}
-              </p>
-              <p className="mt-2.5 text-sm sm:text-base leading-relaxed text-neutral-600 dark:text-neutral-400">
-                {copy.body}
-              </p>
-
-              {activeStep === 'fsm' && (
-                <div className="mt-5 rounded-xl bg-neutral-100/80 dark:bg-neutral-900 px-4 py-3.5">
-                  <div className="flex items-baseline justify-between">
-                    <span className="text-[11px] text-neutral-500 dark:text-neutral-400">Lead time</span>
-                    <span className="text-[11px] text-neutral-400 dark:text-neutral-500">
-                      was {VSM_EXAMPLE.leadTimeDays} days
-                    </span>
-                  </div>
-                  <div className="mt-1 text-2xl font-bold tracking-tight text-black dark:text-white tabular-nums">
-                    {VSM_EXAMPLE.fsmLeadTimeDays} days
-                  </div>
-                  <div className="mt-2.5 h-2 rounded-full bg-neutral-200 dark:bg-neutral-800 overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-emerald-500"
-                      style={{ width: `${(VSM_EXAMPLE.fsmLeadTimeDays / VSM_EXAMPLE.leadTimeDays) * 100}%` }}
-                    />
-                  </div>
-                </div>
-              )}
-
-              {copy.stats && (
+              return (
                 <div
-                  className={`${activeStep === 'fsm' ? 'mt-3' : 'mt-5'} grid ${
-                    activeStep === 'fsm' ? 'grid-cols-2' : 'grid-cols-3'
-                  } gap-2 sm:gap-2.5`}
+                  key={key}
+                  id={`panel-${key}`}
+                  role={ssr ? undefined : 'tabpanel'}
+                  aria-labelledby={`tab-${key}`}
+                  className={`${isActive ? 'grid' : 'hidden'} grid-cols-1 md:grid-cols-12 gap-7 md:gap-8 items-start`}
                 >
-                  {(activeStep === 'fsm' ? copy.stats.filter((st) => st.label !== 'Lead time') : copy.stats).map((s) => (
-                    <div key={s.label} className="rounded-xl bg-neutral-100/80 dark:bg-neutral-900 px-2.5 sm:px-3 py-2 sm:py-2.5">
-                      <div className="text-[10px] sm:text-[11px] text-neutral-500 dark:text-neutral-400 truncate">{s.label}</div>
-                      <div className="mt-0.5 text-xs sm:text-[15px] font-bold tracking-tight text-black dark:text-white whitespace-nowrap">
-                        {s.label === 'Reduction' ? `−${LEAD_TIME_REDUCTION}%` : s.value}
-                      </div>
+                  {/* Screen Window (GR-24 capture) */}
+                  <div className="md:col-span-7">
+                    <div className="mb-2.5 flex items-center gap-2 text-xs font-medium text-neutral-700 dark:text-neutral-300">
+                      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${stepScreen.dot}`} />
+                      <span>{stepScreen.hint}</span>
                     </div>
-                  ))}
-                </div>
-              )}
 
-              {activeStep === 'improve' && (
-                <ol className="mt-5 space-y-2">
-                  {VSM_EXAMPLE.recommendations.map((r, i) => (
-                    <li
-                      key={r.title}
-                      onClick={() => {
-                        if (i < 2) {
-                          setFinding(i);
-                          setZoomed(true);
-                        }
-                      }}
-                      className={`flex gap-2.5 items-start rounded-xl px-2.5 py-2 transition-colors ${
-                        i < 2 ? 'cursor-pointer' : ''
-                      } ${
-                        i === finding
-                          ? 'bg-neutral-100 dark:bg-neutral-900'
-                          : 'hover:bg-neutral-50 dark:hover:bg-neutral-900/60'
-                      }`}
-                    >
-                      <span className="mt-0.5 w-6 h-6 shrink-0 rounded-full bg-amber-400 text-amber-950 text-xs font-bold flex items-center justify-center">
-                        {i + 1}
-                      </span>
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-sm font-semibold text-black dark:text-white">{r.title}</span>
-                          <span
-                            className={`text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${
-                              r.impact === 'High'
-                                ? 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300'
-                                : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
-                            }`}
-                          >
-                            {r.impact}
+                    <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#141414] shadow-[0_20px_50px_-20px_rgba(0,0,0,0.22)] overflow-hidden">
+                      <div className="h-9 sm:h-10 px-3 sm:px-4 flex items-center gap-2 border-b border-neutral-200/80 dark:border-neutral-800 bg-neutral-50 dark:bg-[#1A1A1A]">
+                        <div className="flex gap-1.5 shrink-0">
+                          <span className="w-2.5 h-2.5 rounded-full bg-[#FF5F56]" />
+                          <span className="w-2.5 h-2.5 rounded-full bg-[#FFBD2E]" />
+                          <span className="w-2.5 h-2.5 rounded-full bg-[#27C93F]" />
+                        </div>
+                        <div className="flex-1 flex items-center justify-center gap-1.5 text-[11px] font-medium min-w-0">
+                          <span className={`px-2.5 py-0.5 rounded-full whitespace-nowrap ${stepScreen.tone}`}>
+                            {stepScreen.label}
                           </span>
                         </div>
-                        <p className="text-xs sm:text-sm leading-snug text-neutral-600 dark:text-neutral-400 mt-0.5">
-                          {r.detail}
-                        </p>
+                        <span className="w-8 sm:w-10 shrink-0" />
                       </div>
-                    </li>
-                  ))}
-                  <li className="pl-11 text-xs text-neutral-500 dark:text-neutral-400">
-                    + 2 more findings, ranked by impact
-                  </li>
-                </ol>
-              )}
-            </div>
+
+                      <MobileZoomedScreen
+                        screen={stepScreen}
+                        focus={stepFocus}
+                        zoomed={zoomed}
+                        isActive={isActive}
+                        onExpand={() => {
+                          setActiveStep(key);
+                          setLightboxOpen(true);
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Step Copy, Stats & Findings */}
+                  <div className="md:col-span-5 text-left">
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 mb-2.5 text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400">
+                      <span>{VSM_EXAMPLE.context}</span>
+                      <span className="h-px w-5 bg-neutral-300 dark:bg-neutral-700" />
+                      <span className="whitespace-nowrap">0{idx + 1} / 03</span>
+                    </div>
+
+                    <h2 className={`text-4xl sm:text-5xl font-extrabold tracking-[-0.04em] leading-none ${stepCopy.textClass}`}>
+                      {stepCopy.word}
+                    </h2>
+                    <h3 className="mt-3 text-xl sm:text-2xl font-bold tracking-tight text-black dark:text-white">
+                      {stepCopy.headline}
+                    </h3>
+                    <p className="mt-2.5 text-sm sm:text-base leading-relaxed text-neutral-600 dark:text-neutral-400">
+                      {stepCopy.body}
+                    </p>
+
+                    {key === 'fsm' && (
+                      <div className="mt-5 rounded-xl bg-neutral-100/80 dark:bg-neutral-900 px-4 py-3.5">
+                        <div className="flex items-baseline justify-between">
+                          <span className="text-[11px] text-neutral-500 dark:text-neutral-400">Lead time</span>
+                          <span className="text-[11px] text-neutral-400 dark:text-neutral-500">
+                            was {VSM_EXAMPLE.leadTimeDays} days
+                          </span>
+                        </div>
+                        <div className="mt-1 text-2xl font-bold tracking-tight text-black dark:text-white tabular-nums">
+                          {VSM_EXAMPLE.fsmLeadTimeDays} days
+                        </div>
+                        <div className="mt-2.5 h-2 rounded-full bg-neutral-200 dark:bg-neutral-800 overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-emerald-500"
+                            style={{ width: `${(VSM_EXAMPLE.fsmLeadTimeDays / VSM_EXAMPLE.leadTimeDays) * 100}%` }}
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    {stepCopy.stats && (
+                      <div
+                        className={`${key === 'fsm' ? 'mt-3' : 'mt-5'} grid ${
+                          key === 'fsm' ? 'grid-cols-2' : 'grid-cols-3'
+                        } gap-2 sm:gap-2.5`}
+                      >
+                        {(key === 'fsm' ? stepCopy.stats.filter((st) => st.label !== 'Lead time') : stepCopy.stats).map((s) => (
+                          <div key={s.label} className="rounded-xl bg-neutral-100/80 dark:bg-neutral-900 px-2.5 sm:px-3 py-2 sm:py-2.5">
+                            <div className="text-[10px] sm:text-[11px] text-neutral-500 dark:text-neutral-400 truncate">{s.label}</div>
+                            <div className="mt-0.5 text-xs sm:text-[15px] font-bold tracking-tight text-black dark:text-white whitespace-nowrap">
+                              {s.label === 'Reduction' ? `−${LEAD_TIME_REDUCTION}%` : s.value}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {key === 'improve' && (
+                      <ol className="mt-5 space-y-2">
+                        {VSM_EXAMPLE.recommendations.map((r, i) => (
+                          <li
+                            key={r.title}
+                            onClick={() => {
+                              if (i < 2) {
+                                setFinding(i);
+                                setZoomed(true);
+                              }
+                            }}
+                            className={`flex gap-2.5 items-start rounded-xl px-2.5 py-2 transition-colors ${
+                              i < 2 ? 'cursor-pointer' : ''
+                            } ${
+                              i === finding
+                                ? 'bg-neutral-100 dark:bg-neutral-900'
+                                : 'hover:bg-neutral-50 dark:hover:bg-neutral-900/60'
+                            }`}
+                          >
+                            <span className="mt-0.5 w-6 h-6 shrink-0 rounded-full bg-amber-400 text-amber-950 text-xs font-bold flex items-center justify-center">
+                              {i + 1}
+                            </span>
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="text-sm font-semibold text-black dark:text-white">{r.title}</span>
+                                <span
+                                  className={`text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${
+                                    r.impact === 'High'
+                                      ? 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300'
+                                      : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
+                                  }`}
+                                >
+                                  {r.impact}
+                                </span>
+                              </div>
+                              <p className="text-xs sm:text-sm leading-snug text-neutral-600 dark:text-neutral-400 mt-0.5">
+                                {r.detail}
+                              </p>
+                            </div>
+                          </li>
+                        ))}
+                        <li className="pl-11 text-xs text-neutral-500 dark:text-neutral-400">
+                          + 2 more findings, ranked by impact
+                        </li>
+                      </ol>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>

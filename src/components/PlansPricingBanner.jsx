@@ -15,11 +15,11 @@ export const PlansPricingBanner = ({ onOpenTrial }) => {
             
             {/* Left Text */}
             <div className="max-w-xl">
-              <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-black dark:text-white mb-2">
+              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-black dark:text-white mb-2">
                 Plans and pricing
-              </h3>
+              </h2>
               <p className="text-sm sm:text-[15px] text-neutral-600 dark:text-neutral-400 leading-relaxed font-normal">
-                VSM 4.0 has plans for individual engineers, Lean teams and multi-plant enterprises — start with a free trial.
+                iVSM has plans for individual engineers, Lean teams and multi-plant enterprises — start with a free trial.
               </p>
             </div>
 

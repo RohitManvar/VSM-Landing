@@ -1,71 +1,75 @@
-import { defineConfig, loadEnv } from 'vite';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createServer, defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
-import { PRICING_CONFIG } from './src/config/pricing.js';
-
-const TITLE = 'Value Stream Mapping Software | AI-Enabled VSM 4.0';
-const DESCRIPTION =
-  'AI-enabled VSM software for manufacturing. Build current and future state value stream maps, find bottlenecks, and plan improvements with VSM 4.0.';
-const PRODUCTION_SITE_URL = 'https://vsm.faberinfinite.com';
+import { SEO_CONFIG, buildStructuredData, resolveSiteBaseUrl } from './src/config/seo.js';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
-// SEO for the production build: canonical URL, Open Graph / Twitter cards,
-// structured data, robots.txt and sitemap.xml. They need absolute URLs, so they
-// come from VITE_SITE_URL. Local or missing values fall back to the production
-// domain so deploys still emit valid canonical URLs and a sitemap.
-function seo(siteUrl) {
-  // Local compose defaults are useful for app links, but must never leak into
-  // canonical URLs, social cards or the production sitemap.
-  const configuredUrl = (siteUrl || '').replace(/\/+$/, '');
-  const isLocalUrl = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(configuredUrl);
-  const base = isLocalUrl || !configuredUrl ? PRODUCTION_SITE_URL : configuredUrl;
-  const abs = (p) => `${base}${p}`;
+function buildNotFoundHtml(base) {
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Page Not Found | iVSM</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style>
+      body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #fff; color: #111; display: grid; place-items: center; min-height: 100vh; padding: 24px; text-align: center; }
+      @media (prefers-color-scheme: dark) { body { background: #0D0D0D; color: #fff; } a.btn { background: #fff; color: #000; } }
+      main { max-width: 440px; }
+      h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; margin: 0 0 12px; }
+      p { color: #666; line-height: 1.6; margin: 0 0 24px; }
+      a.btn { display: inline-block; padding: 12px 24px; border-radius: 9999px; background: #000; color: #fff; text-decoration: none; font-weight: 600; font-size: 14px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Page not found</h1>
+      <p>The page you requested does not exist on iVSM.</p>
+      <a class="btn" href="${esc(base)}/">Back to iVSM home</a>
+    </main>
+  </body>
+</html>
+`;
+}
 
-  const offers = PRICING_CONFIG.plans
-    .filter((p) => p.pricing?.USD?.monthly > 0)
-    .map((p) => ({
-      '@type': 'Offer',
-      name: p.name,
-      price: String(p.pricing.USD.monthly),
-      priceCurrency: 'USD',
-      category: 'subscription',
-    }));
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'VSM 4.0',
-    applicationCategory: 'BusinessApplication',
-    operatingSystem: 'Web browser',
-    description: DESCRIPTION,
-    ...(base ? { url: `${base}/` } : {}),
-    publisher: { '@type': 'Organization', name: 'Faber Infinite', url: 'https://faberinfinite.com' },
-    offers,
-  };
+// SEO for the production build: canonical URL, Open Graph / Twitter cards,
+// structured data (@graph), robots.txt, sitemap.xml, 404.html, and build-time
+// static HTML prerendering of <div id="root">.
+function seo(siteUrl) {
+  const base = resolveSiteBaseUrl(siteUrl);
+  const abs = (p) => `${base}${p}`;
+  const jsonLd = buildStructuredData(base);
+  let resolvedConfig = null;
 
   return {
     name: 'vsm-seo',
+    configResolved(config) {
+      resolvedConfig = config;
+    },
     transformIndexHtml() {
       const tags = [
+        ['meta', { name: 'robots', content: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' }],
         ['meta', { property: 'og:type', content: 'website' }],
         ['meta', { property: 'og:locale', content: 'en_US' }],
-        ['meta', { property: 'og:site_name', content: 'VSM 4.0' }],
-        ['meta', { property: 'og:title', content: TITLE }],
-        ['meta', { property: 'og:description', content: DESCRIPTION }],
-        ['meta', { property: 'og:image', content: abs('/assets/og-image.png') }],
+        ['meta', { property: 'og:site_name', content: 'iVSM' }],
+        ['meta', { property: 'og:title', content: SEO_CONFIG.title }],
+        ['meta', { property: 'og:description', content: SEO_CONFIG.description }],
+        ['meta', { property: 'og:url', content: `${base}/` }],
+        ['meta', { property: 'og:image', content: abs(SEO_CONFIG.ogImagePath) }],
+        ['meta', { property: 'og:image:type', content: 'image/png' }],
         ['meta', { property: 'og:image:width', content: '1200' }],
         ['meta', { property: 'og:image:height', content: '630' }],
-        ['meta', { property: 'og:image:alt', content: 'VSM 4.0 current state value stream map' }],
+        ['meta', { property: 'og:image:alt', content: SEO_CONFIG.ogImageAlt }],
         ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
-        ['meta', { name: 'robots', content: 'index, follow, max-image-preview:large' }],
-        ['meta', { name: 'twitter:title', content: TITLE }],
-        ['meta', { name: 'twitter:description', content: DESCRIPTION }],
-        ['meta', { name: 'twitter:image', content: abs('/assets/og-image.png') }],
-        ['meta', { name: 'theme-color', content: '#0D0D0D' }],
+        ['meta', { name: 'twitter:title', content: SEO_CONFIG.title }],
+        ['meta', { name: 'twitter:description', content: SEO_CONFIG.description }],
+        ['meta', { name: 'twitter:image', content: abs(SEO_CONFIG.ogImagePath) }],
+        ['meta', { name: 'twitter:image:alt', content: SEO_CONFIG.ogImageAlt }],
+        ['link', { rel: 'canonical', href: `${base}/` }],
       ];
-      if (base) {
-        tags.push(['link', { rel: 'canonical', href: `${base}/` }]);
-        tags.push(['meta', { property: 'og:url', content: `${base}/` }]);
-      }
       return [
         ...tags.map(([tag, attrs]) => ({ tag, attrs, injectTo: 'head' })),
         {
@@ -77,10 +81,10 @@ function seo(siteUrl) {
       ];
     },
     generateBundle() {
-      const robots = ['User-agent: *', 'Allow: /', ...(base ? ['', `Sitemap: ${base}/sitemap.xml`] : []), ''];
+      const robots = ['User-agent: *', 'Allow: /', '', `Sitemap: ${base}/sitemap.xml`, ''];
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robots.join('\n') });
       // Policy pages are hash routes (#/terms) on the same document, so the
-      // home page is the only URL to list.
+      // home page is the only canonical URL to list.
       const today = new Date().toISOString().slice(0, 10);
       const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -88,6 +92,30 @@ function seo(siteUrl) {
 </urlset>
 `;
       this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap });
+      this.emitFile({ type: 'asset', fileName: '404.html', source: buildNotFoundHtml(base) });
+    },
+    async closeBundle() {
+      if (!resolvedConfig || resolvedConfig.command !== 'build' || resolvedConfig.build?.ssr) return;
+      const htmlPath = path.resolve(resolvedConfig.root, resolvedConfig.build.outDir, 'index.html');
+      if (!fs.existsSync(htmlPath)) return;
+
+      const ssrServer = await createServer({
+        root: resolvedConfig.root,
+        mode: resolvedConfig.mode,
+        logLevel: 'silent',
+        server: { middlewareMode: true, hmr: false },
+        appType: 'custom',
+      });
+      try {
+        const { render } = await ssrServer.ssrLoadModule('/src/entry-ssr.jsx');
+        const appHtml = render();
+        const html = fs.readFileSync(htmlPath, 'utf8');
+        if (html.includes('<div id="root"></div>')) {
+          fs.writeFileSync(htmlPath, html.replace('<div id="root"></div>', `<div id="root">${appHtml}</div>`), 'utf8');
+        }
+      } finally {
+        await ssrServer.close();
+      }
     },
   };
 }
@@ -97,6 +125,18 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
   return {
     plugins: [react(), seo(env.VITE_SITE_URL)],
+    build: {
+      chunkSizeWarningLimit: 750,
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes('node_modules/three/')) return 'three';
+            if (id.includes('node_modules/@react-three/')) return 'r3f';
+            if (id.includes('node_modules/react/') || id.includes('node_modules/react-dom/')) return 'react-vendor';
+          },
+        },
+      },
+    },
     server: {
       host: true, // Listens on all addresses (127.0.0.1, localhost, and LAN)
       port: 5173,

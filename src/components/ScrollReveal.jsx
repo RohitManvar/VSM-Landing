@@ -8,28 +8,22 @@ export const ScrollReveal = ({
   direction = 'up', // 'up' | 'down' | 'none'
   duration = 600
 }) => {
-  const [isVisible, setIsVisible] = useState(false);
+  // Default visible so SSR/initial HTML and non-scrolling crawlers never see opacity:0 content.
+  const [isVisible, setIsVisible] = useState(true);
   const elementRef = useRef(null);
 
   useEffect(() => {
     const el = elementRef.current;
-    if (!el) {
-      setIsVisible(true);
-      return;
-    }
-
-    // Immediately show if already in viewport on mount
-    const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight + 60 && rect.bottom > -60) {
-      setIsVisible(true);
-      return;
-    }
+    if (!el) return;
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion || typeof IntersectionObserver === 'undefined') {
-      setIsVisible(true);
-      return;
-    }
+    if (prefersReducedMotion || typeof IntersectionObserver === 'undefined') return;
+
+    // Immediately show if already in or above viewport on mount
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight + 60) return;
+
+    setIsVisible(false);
 
     const observer = new IntersectionObserver(
       ([entry]) => {

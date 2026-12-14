@@ -1,5 +1,5 @@
 /**
- * Central Configuration for VSM 4.0 Pricing & Feature Limits
+ * Central Configuration for iVSM Pricing & Feature Limits
  * Maintained as single source of truth for all pricing tiers, billing cycles,
  * currencies (INR & USD), and plan limits.
  */
@@ -38,10 +38,12 @@ export const PRICING_CONFIG = {
       'Project data retained for 30 days under retention policy.'
     ]
   },
-  disclaimer: 'Trial plan includes a 7-day free trial with zero automatic payment. Trial expires automatically after 7 days, and project data is retained for 30 days under our retention policy. Professional and Professional Plus plans feature instant activation.',
+  disclaimer: 'Trial plan includes a 7-day free trial with zero automatic payment. Trial expires automatically after 7 days, and project data is retained for 30 days under our retention policy.',
   currency: '₹',
   currencyCode: 'INR',
 
+  // contactSales: the plan's button opens the Contact sales form instead of the app's checkout.
+  // To sell a plan online again, remove the flag and restore its ctaText (e.g. 'Get Professional Plan').
   plans: [
     {
       id: 'free',
@@ -89,7 +91,8 @@ export const PRICING_CONFIG = {
       },
       isCustom: false,
       popular: true,
-      ctaText: 'Get Professional Plan',
+      contactSales: true,
+      ctaText: 'Contact Sales',
       ctaVariant: 'primary',
       trialDays: 0,
       limits: {
@@ -109,6 +112,7 @@ export const PRICING_CONFIG = {
         '150 AI credits/month',
         'Complete FSPlanner',
         'PDF and Excel exports',
+        'Export and printable formats for analysis',
         'Project history',
         'Standard support'
       ]
@@ -127,7 +131,8 @@ export const PRICING_CONFIG = {
       },
       isCustom: false,
       popular: false,
-      ctaText: 'Get Professional Plus Plan',
+      contactSales: true,
+      ctaText: 'Contact Sales',
       ctaVariant: 'secondary',
       trialDays: 0,
       limits: {
@@ -150,6 +155,7 @@ export const PRICING_CONFIG = {
         'Centralized project management',
         'Role-based access',
         'Advanced reports and presentations',
+        'Export and printable formats for analysis',
         'Priority support'
       ]
     },

@@ -37,7 +37,7 @@ export const ProductWorkflowSection = ({ onOpenTrial }) => {
             </h2>
             
             <p className="mt-4 sm:mt-5 text-base sm:text-lg text-neutral-600 dark:text-neutral-400 font-normal leading-relaxed max-w-2xl mx-auto">
-              From mapping your current processes to designing an improved future state, VSM 4.0 brings your entire VSM workflow together.
+              From mapping your current processes to designing an improved future state, iVSM brings your entire VSM workflow together.
             </p>
 
             {/* Continuous Workflow Visual Breadcrumb: Current State Map ➔ Smart Improve ➔ Future State Map */}
@@ -222,7 +222,7 @@ export const ProductWorkflowSection = ({ onOpenTrial }) => {
                 </div>
 
                 <div className="flex items-center gap-2 text-xs font-mono text-neutral-500 dark:text-neutral-400">
-                  <span className="text-black dark:text-white font-semibold font-sans">VSM 4.0 Studio</span>
+                  <span className="text-black dark:text-white font-semibold font-sans">iVSM Studio</span>
                   <span>/</span>
                   {activeWorkflow === 'csm' && <span>01-csm-current-state-canvas.vsm</span>}
                   {activeWorkflow === 'smart-improve' && <span>02-fsplanner-ai-engine.vsm</span>}

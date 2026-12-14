@@ -6,22 +6,11 @@ import { useTheme } from '../context/ThemeContext';
 // three.js is heavy: load the scene only when the section gets close.
 const FactoryScene = lazy(() => import('./whyvsm/FactoryScene'));
 
-// Benefits of Value Stream Mapping as a Lean method (not of the VSM 4.0 product).
+// Benefits of Value Stream Mapping as a Lean method (not of the iVSM product).
 // Kept to well-established Lean principles: no invented percentages or results.
-// The order is the order of the 3D story: each benefit is one "beat" of FactoryScene.
+// The order is the order of the 3D story: each benefit is one "beat" of FactoryScene
+// (keep it in step with BEAT there).
 const BENEFITS = [
-  {
-    icon: Route,
-    color: 'text-blue-600 dark:text-blue-400',
-    title: 'See the whole flow',
-    body: 'One picture of how material and information move from supplier to customer, not just one machine or department.'
-  },
-  {
-    icon: Users,
-    color: 'text-emerald-600 dark:text-emerald-400',
-    title: 'One shared language',
-    body: 'Management, engineers and the shop floor look at the same map and agree on what to fix.'
-  },
   {
     icon: ScanSearch,
     color: 'text-rose-600 dark:text-rose-400',
@@ -41,12 +30,6 @@ const BENEFITS = [
     body: 'Measure every step against takt time to see which one limits output and where the line is out of balance.'
   },
   {
-    icon: ChartColumn,
-    color: 'text-cyan-600 dark:text-cyan-400',
-    title: 'Decide with data',
-    body: 'Cycle times, changeovers, uptime and inventory drive the improvement plan, not opinions.'
-  },
-  {
     icon: Target,
     color: 'text-indigo-600 dark:text-indigo-400',
     title: 'A clear future state',
@@ -57,15 +40,33 @@ const BENEFITS = [
     color: 'text-orange-600 dark:text-orange-400',
     title: 'Less inventory, faster delivery',
     body: 'Lower WIP frees up cash and floor space, and shorter lead times mean customers get orders sooner.'
+  },
+  {
+    icon: Route,
+    color: 'text-blue-600 dark:text-blue-400',
+    title: 'See the whole flow',
+    body: 'One picture of how material and information move from supplier to customer, not just one machine or department.'
+  },
+  {
+    icon: Users,
+    color: 'text-emerald-600 dark:text-emerald-400',
+    title: 'One shared language',
+    body: 'Management, engineers and the shop floor look at the same map and agree on what to fix.'
+  },
+  {
+    icon: ChartColumn,
+    color: 'text-cyan-600 dark:text-cyan-400',
+    title: 'Decide with data',
+    body: 'Cycle times, changeovers, uptime and inventory drive the improvement plan, not opinions.'
   }
 ];
 
 // The 8 beats grouped into 4 acts for the text column.
 const ACTS = [
-  { n: '01', name: 'See', beats: [0, 1] },
-  { n: '02', name: 'Find', beats: [2, 3, 4] },
-  { n: '03', name: 'Decide', beats: [5] },
-  { n: '04', name: 'Improve', beats: [6, 7] }
+  { n: '01', name: 'Find', beats: [0, 1, 2] },
+  { n: '02', name: 'Improve', beats: [3, 4] },
+  { n: '03', name: 'See', beats: [5, 6] },
+  { n: '04', name: 'Decide', beats: [7] }
 ];
 
 const LEGEND = [
@@ -180,7 +181,7 @@ function BenefitGrid() {
 function ActText({ beat, onPick }) {
   const actIndex = ACTS.findIndex((a) => a.beats.includes(beat));
   return (
-    <div className="relative h-[460px]">
+    <div className="relative h-[min(460px,calc(100vh-90px))]">
       {ACTS.map((act, ai) => {
         const on = ai === actIndex;
         return (
@@ -305,7 +306,7 @@ export const WhyVsmSection = ({ onOpenTrial }) => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal direction="up" delay={100} duration={600}>
           <div className="mt-14 sm:mt-20 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 text-center">
-            <p className="text-base sm:text-lg font-medium text-black dark:text-white">VSM 4.0 makes it fast to do.</p>
+            <p className="text-base sm:text-lg font-medium text-black dark:text-white">iVSM makes it fast to do.</p>
             <button
               onClick={() => onOpenTrial?.()}
               className="group inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-semibold bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 transition-all cursor-pointer active:scale-98"

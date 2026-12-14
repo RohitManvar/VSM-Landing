@@ -2,23 +2,19 @@
  * Legal & policy pages (Terms, Privacy, Refund, Delivery, Contact).
  * Razorpay requires these to be publicly reachable before it activates the account.
  *
- * TODO before going live: replace every value in LEGAL_ENTITY that is still in
- * [square brackets] with the real registered details, and have the policy text
- * reviewed by Faber Infinite's legal/accounts team.
+ * TODO before going live: have the policy text reviewed by Faber Infinite's legal/accounts
+ * team, and add the registered company name, address, GSTIN, court city and the Grievance
+ * Officer's name once confirmed (left out for now rather than shown as placeholders).
  */
 import { PRICING_CONFIG } from './pricing';
 
 export const LEGAL_ENTITY = {
-  productName: 'VSM 4.0',
-  legalName: '[Registered company name, e.g. Faber Infinite Pvt. Ltd.]',
+  productName: 'iVSM',
+  legalName: 'Faber Infinite',
   brandName: 'Faber Infinite',
-  address: '[Registered office address, City, State, PIN, India]',
   email: 'sales@faberinfinite.com',
-  phone: '[support phone number]',
-  gstin: '[GSTIN]',
-  jurisdictionCity: '[City]',
+  secondaryEmail: 'lfd@faberinfinite.com',
   supportHours: 'Monday to Friday, 10:00 AM to 6:00 PM IST (excluding public holidays)',
-  grievanceOfficer: '[Grievance Officer name]',
   lastUpdated: '25 November 2026',
 };
 
@@ -118,7 +114,7 @@ export const POLICIES = [
       {
         heading: '13. Governing law',
         paragraphs: [
-          `These Terms are governed by the laws of India. Courts at ${E.jurisdictionCity}, India shall have exclusive jurisdiction over any dispute arising from them.`,
+          `These Terms are governed by the laws of India. The courts of India shall have exclusive jurisdiction over any dispute arising from them.`,
         ],
       },
       {
@@ -137,7 +133,7 @@ export const POLICIES = [
       {
         heading: '1. Who we are',
         paragraphs: [
-          `${E.productName} is operated by ${E.legalName}, ${E.address}. This policy explains how we collect, use and protect personal data when you visit our website or use the Service.`,
+          `${E.productName} is operated by ${E.legalName}. This policy explains how we collect, use and protect personal data when you visit our website or use the Service.`,
         ],
       },
       {
@@ -193,7 +189,7 @@ export const POLICIES = [
       {
         heading: '9. Grievance Officer',
         paragraphs: [
-          `${E.grievanceOfficer}, ${E.legalName}, ${E.address}. Email: ${E.email}.`,
+          `Grievance Officer, ${E.legalName}. Email: ${E.email}.`,
         ],
       },
       {
@@ -277,18 +273,9 @@ export const POLICIES = [
     summary: 'How to reach us for sales, support and billing.',
     sections: [
       {
-        heading: 'Business details',
-        bullets: [
-          `Legal name: ${E.legalName}`,
-          `Registered address: ${E.address}`,
-          `GSTIN: ${E.gstin}`,
-        ],
-      },
-      {
         heading: 'Get in touch',
         bullets: [
-          `Email: ${E.email}`,
-          `Phone: ${E.phone}`,
+          `Email: ${E.email}, ${E.secondaryEmail}`,
           `Support hours: ${E.supportHours}`,
         ],
       },

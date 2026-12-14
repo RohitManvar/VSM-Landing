@@ -869,7 +869,7 @@ function VsmLights({ dark }) {
 }
 
 /**
- * Standalone interactive 3D hero logo (VSM 4.0 <-> Faber Infinite) for mobile/tablet hero sections.
+ * Standalone interactive 3D hero logo (iVSM <-> Faber Infinite) for mobile/tablet hero sections.
  */
 function HeroLogo({ dark, flipApiRef, onFlipChange }) {
   const canFlip = () => true;
@@ -954,7 +954,7 @@ function HeroLogo({ dark, flipApiRef, onFlipChange }) {
 }
 
 /**
- * Floating 3D VSM 4.0 hero canvas without card framing, matching desktop LogoScene rendering.
+ * Floating 3D iVSM hero canvas without card framing, matching desktop LogoScene rendering.
  */
 export const HeroLogoScene = React.memo(function HeroLogoScene({ dark, active = true, flipApiRef, onFlipChange }) {
   return (

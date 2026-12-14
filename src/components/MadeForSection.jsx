@@ -2,8 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Briefcase, Check, Factory, Maximize2, Ruler, Sparkles, X } from 'lucide-react';
 import { ScrollReveal } from './ScrollReveal';
 
-// "Made for…" — who VSM 4.0 is built for. Honest by design: no customer stories or results
-// (there are none yet), just each audience's daily problem in their words, what VSM 4.0 gives
+// "Made for…" — who iVSM is built for. Honest by design: no customer stories or results
+// (there are none yet), just each audience's daily problem in their words, what iVSM gives
 // them, and a real screen from the app (the sample GR-24 value stream).
 
 const AUDIENCES = [
@@ -11,15 +11,18 @@ const AUDIENCES = [
     id: 'engineers',
     icon: Ruler,
     role: 'Industrial & process engineers',
-    pain: 'I spend days in Excel and Visio before I can even start analysing.',
+    pain: 'I spend days in Excel and Visio before I can even start analyzing.',
     gets: [
       'Enter process data once and the map draws itself',
       'Takt, lead time and PCE calculated for every step',
       'Standard Lean symbols, editable on the canvas'
     ],
-    image: '/assets/vsm-for-engineers.webp',
+    image: '/assets/vsm4-for-engineers.webp',
+    width: 1540,
+    height: 417,
     fit: 'object-contain',
-    screen: 'Current state map'
+    screen: 'Current state map',
+    alt: 'Current State Value Stream Map (CSM) canvas in iVSM for industrial and process engineers'
   },
   {
     id: 'managers',
@@ -31,9 +34,12 @@ const AUDIENCES = [
       'Bottlenecks flagged against customer takt',
       'Current and future state side by side'
     ],
-    image: '/assets/vsm-for-managers.webp',
+    image: '/assets/vsm4-for-managers.webp',
+    width: 1716,
+    height: 267,
     fit: 'object-contain',
-    screen: 'Timeline and summary'
+    screen: 'Timeline and summary',
+    alt: 'Production lead time timeline and KPI summary in iVSM for plant and production managers'
   },
   {
     id: 'lean',
@@ -45,9 +51,12 @@ const AUDIENCES = [
       'Apply a finding straight into the future state',
       'One shared, always-current map for the team'
     ],
-    image: '/assets/vsm-for-lean.webp',
+    image: '/assets/vsm4-for-lean.webp',
+    width: 1474,
+    height: 1297,
     fit: 'object-cover object-right-bottom', // the AI findings corner of the planner
-    screen: 'Future State Planner · AI recommendations'
+    screen: 'Future State Planner · AI recommendations',
+    alt: 'Future State Planner with AI recommendations in iVSM for Lean, OpEx, and continuous improvement leaders'
   },
   {
     id: 'consultants',
@@ -59,9 +68,12 @@ const AUDIENCES = [
       'Future-state maps with FIFO lanes, supermarkets and kaizen bursts',
       'PDF and Excel reports ready to hand over'
     ],
-    image: '/assets/vsm-for-consultants.webp',
+    image: '/assets/vsm4-for-consultants.webp',
+    width: 1800,
+    height: 557,
     fit: 'object-contain',
-    screen: 'Future state map'
+    screen: 'Future state map',
+    alt: 'Future State Map (FSM) with FIFO lanes, supermarkets, and Kaizen bursts in iVSM for Lean consultants'
   }
 ];
 
@@ -73,7 +85,8 @@ const INDUSTRIES = [
   'FMCG & food',
   'Pharma & medical devices',
   'Plastics',
-  'Textiles'
+  'Textiles',
+  'Many more'
 ];
 
 function Lightbox({ item, onClose }) {
@@ -94,7 +107,7 @@ function Lightbox({ item, onClose }) {
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label={`${item.screen} in VSM 4.0`}
+      aria-label={`${item.screen} in iVSM`}
     >
       <div
         className="relative w-full max-w-6xl rounded-2xl bg-white dark:bg-[#141414] overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200"
@@ -106,6 +119,7 @@ function Lightbox({ item, onClose }) {
             <span className="text-neutral-500 dark:text-neutral-400"> · Sample value stream, Transmission gear GR-24</span>
           </div>
           <button
+            type="button"
             onClick={onClose}
             className="w-8 h-8 rounded-full flex items-center justify-center text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer shrink-0"
             aria-label="Close"
@@ -114,7 +128,14 @@ function Lightbox({ item, onClose }) {
           </button>
         </div>
         <div className="bg-[#F8F9FB] max-h-[78vh] overflow-auto">
-          <img src={item.image} alt={`${item.screen} in VSM 4.0`} className="w-full h-auto" />
+          <img
+            src={item.image}
+            alt={item.alt}
+            width={item.width}
+            height={item.height}
+            decoding="async"
+            className="w-full h-auto"
+          />
         </div>
       </div>
     </div>
@@ -139,7 +160,7 @@ export const MadeForSection = () => {
               Made for the people who improve flow.
             </h2>
             <p className="mt-4 text-base sm:text-lg text-neutral-600 dark:text-neutral-400 leading-relaxed">
-              Whether you map one line or run Lean across plants, VSM 4.0 fits the way your team already works.
+              Whether you map one line or run Lean across plants, iVSM fits the way your team already works.
             </p>
           </div>
         </ScrollReveal>
@@ -149,9 +170,9 @@ export const MadeForSection = () => {
             const Icon = a.icon;
             return (
               <ScrollReveal key={a.id} direction="up" delay={i * 80} duration={600}>
-                <article className="h-full flex flex-col rounded-3xl bg-[#F9F9FB] dark:bg-[#151515] border border-neutral-200/80 dark:border-neutral-800/80 p-6 sm:p-8 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+                <article className="h-full flex flex-col rounded-3xl bg-[#F9F9FB] dark:bg-[#151515] border border-neutral-200/80 dark:border-neutral-800/80 p-6 sm:p-8">
                   <div className="flex items-center gap-3">
-                    <span className="w-10 h-10 rounded-xl bg-white dark:bg-[#1F1F1F] border border-neutral-200 dark:border-neutral-800 flex items-center justify-center">
+                    <span className="w-10 h-10 shrink-0 rounded-xl bg-white dark:bg-[#1F1F1F] border border-neutral-200 dark:border-neutral-800 flex items-center justify-center">
                       <Icon className="w-5 h-5 text-black dark:text-white" />
                     </span>
                     <h3 className="text-lg sm:text-xl font-bold tracking-tight text-black dark:text-white">{a.role}</h3>
@@ -162,7 +183,7 @@ export const MadeForSection = () => {
                   </p>
 
                   <div className="mt-5 text-[11px] font-mono uppercase tracking-[0.16em] text-neutral-500 dark:text-neutral-400">
-                    With VSM 4.0
+                    With <span className="normal-case">iVSM</span>
                   </div>
                   <ul className="mt-2 space-y-1.5">
                     {a.gets.map((g) => (
@@ -175,18 +196,22 @@ export const MadeForSection = () => {
 
                   {/* The real screen; click to see it full size */}
                   <button
+                    type="button"
                     onClick={() => setOpen(a)}
-                    className="group mt-auto pt-6 block w-full text-left cursor-zoom-in"
+                    className="mt-auto pt-6 block w-full text-left cursor-zoom-in"
                     aria-label={`Open ${a.screen} screenshot`}
                   >
                     <div className="relative rounded-xl overflow-hidden border border-neutral-200 dark:border-neutral-800 bg-[#F8F9FB] h-44 sm:h-48">
                       <img
                         src={a.image}
-                        alt={`${a.screen} in VSM 4.0`}
-                        className={`absolute inset-0 w-full h-full ${a.fit} transition-transform duration-500 group-hover:scale-[1.03]`}
+                        alt={a.alt}
+                        width={a.width}
+                        height={a.height}
+                        className={`absolute inset-0 w-full h-full ${a.fit}`}
                         loading="lazy"
+                        decoding="async"
                       />
-                      <span className="absolute right-2.5 top-2.5 w-7 h-7 rounded-full bg-white/90 dark:bg-black/70 border border-neutral-200 dark:border-neutral-700 flex items-center justify-center opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                      <span className="absolute right-2.5 top-2.5 w-7 h-7 rounded-full bg-white/90 dark:bg-black/70 border border-neutral-200 dark:border-neutral-700 flex items-center justify-center opacity-80">
                         <Maximize2 className="w-3.5 h-3.5 text-neutral-700 dark:text-neutral-200" />
                       </span>
                     </div>
@@ -213,7 +238,7 @@ export const MadeForSection = () => {
               ))}
             </div>
             <p className="mt-4 text-xs text-neutral-400 dark:text-neutral-500">
-              Screens show a sample value stream built in VSM 4.0.
+              Screens show a sample value stream built in iVSM.
             </p>
           </div>
         </ScrollReveal>

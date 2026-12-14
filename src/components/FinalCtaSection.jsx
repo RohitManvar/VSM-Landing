@@ -25,7 +25,7 @@ export const FinalCtaSection = ({ onOpenTrial }) => {
                 Ready to improve the way you map value streams?
               </h2>
               <p className="mt-3 text-sm sm:text-base text-neutral-600 dark:text-neutral-400 leading-relaxed font-normal">
-                Start with your current state and move towards a smarter future state with VSM 4.0.
+                Start with your current state and move towards a smarter future state with iVSM.
               </p>
             </div>
 

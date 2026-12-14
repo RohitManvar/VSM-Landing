@@ -138,7 +138,7 @@ export const GetInspiredSection = ({ onOpenTrial }) => {
               Example use cases
             </h2>
             <p className="mt-4 text-base sm:text-lg text-neutral-600 dark:text-neutral-400 leading-relaxed font-normal">
-              Illustrative scenarios showing how a team could apply VSM 4.0 in different industries. Figures are examples, not customer results.
+              Illustrative scenarios showing how a team could apply iVSM in different industries. Figures are examples, not customer results.
             </p>
           </div>
         </ScrollReveal>
@@ -277,7 +277,7 @@ export const GetInspiredSection = ({ onOpenTrial }) => {
             <div className="mt-8 pt-6 border-t border-neutral-200 dark:border-neutral-800 space-y-4">
               <h4 className="text-xs font-mono uppercase tracking-wider font-bold text-neutral-500 dark:text-neutral-400 mb-2 flex items-center gap-2">
                 <Layers className="w-4 h-4 text-blue-500" />
-                <span>How VSM 4.0 Would Be Used</span>
+                <span>How <span className="normal-case">iVSM</span> Would Be Used</span>
               </h4>
 
               {/* Step 1: Current State Map */}

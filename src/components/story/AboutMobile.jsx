@@ -27,19 +27,19 @@ export const AboutMobile = ({ onOpenTrial }) => (
       <img src="/assets/vsm-icon-black.png" alt="" className="h-14 w-auto dark:hidden" />
       <img src="/assets/vsm-icon-white.png" alt="" className="h-14 w-auto hidden dark:block" />
       <div className="mt-8 text-xs font-mono uppercase tracking-[0.18em] text-neutral-500 dark:text-neutral-400">
-        About VSM 4.0
+        About <span className="normal-case">iVSM</span>
       </div>
       <h1 className="mt-3 text-4xl font-extrabold tracking-[-0.035em] leading-[1.08] text-black dark:text-white">
         Three nodes. One value stream.
       </h1>
       <p className="mt-4 text-base leading-relaxed text-neutral-600 dark:text-neutral-400">
-        Our logo is three connected nodes. They stand for what every value stream is made of, and for how VSM 4.0
+        Our logo is three connected nodes. They stand for what every value stream is made of, and for how iVSM
         helps you improve it.
       </p>
     </section>
 
     <NodeList eyebrow="What VSM connects" nodes={MEANING_ONE} />
-    <NodeList eyebrow="How VSM 4.0 works" nodes={MEANING_TWO} />
+    <NodeList eyebrow={<>How <span className="normal-case">iVSM</span> works</>} nodes={MEANING_TWO} />
 
     <section className="px-5 py-12 border-t border-neutral-200 dark:border-neutral-800">
       <img src="/assets/faber-logo.png" alt="Faber Infinite" className="h-12 w-auto" />
@@ -53,7 +53,7 @@ export const AboutMobile = ({ onOpenTrial }) => (
         </span>
       </h2>
       <p className="mt-4 text-base leading-relaxed text-neutral-600 dark:text-neutral-400">
-        Lean transformation specialists in global operational excellence. VSM 4.0 puts their value stream mapping
+        Lean transformation specialists in global operational excellence. iVSM puts their value stream mapping
         practice into one digital platform for your team.
       </p>
       <a

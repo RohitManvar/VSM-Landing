@@ -52,7 +52,7 @@ export const SecuritySection = ({ onOpenTrial }) => {
               Designed to keep you safe
             </h2>
             <p className="mt-4 text-base sm:text-lg text-neutral-600 dark:text-neutral-400 leading-relaxed font-normal max-w-2xl mx-auto">
-              We're committed to protecting our customer and user data; VSM 4.0 is built with your security and privacy in mind.
+              We're committed to protecting our customer and user data; iVSM is built with your security and privacy in mind.
             </p>
           </div>
         </ScrollReveal>
@@ -64,7 +64,7 @@ export const SecuritySection = ({ onOpenTrial }) => {
           
           {/* Card 1: User privacy */}
           <ScrollReveal direction="up" delay={100} duration={600}>
-            <div className="rounded-2xl sm:rounded-3xl border border-neutral-200/90 dark:border-neutral-800/90 bg-[#F9F9FB] dark:bg-[#141414] p-8 sm:p-10 text-left h-full flex flex-col justify-between transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md hover:border-neutral-300 dark:hover:border-neutral-700">
+            <div className="rounded-2xl sm:rounded-3xl border border-neutral-200/90 dark:border-neutral-800/90 bg-[#F9F9FB] dark:bg-[#141414] p-8 sm:p-10 text-left h-full flex flex-col justify-between">
               <div>
                 <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-black dark:text-white mb-3">
                   User privacy
@@ -76,6 +76,7 @@ export const SecuritySection = ({ onOpenTrial }) => {
 
               <div className="pt-6 sm:pt-8">
                 <button
+                  type="button"
                   onClick={() => onOpenTrial({ mode: 'demo' })}
                   className="px-6 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 transition-all cursor-pointer shadow-xs active:scale-98"
                 >
@@ -87,18 +88,19 @@ export const SecuritySection = ({ onOpenTrial }) => {
 
           {/* Card 2: Industrial safety & RBAC (Teen safety equivalent in industrial context) */}
           <ScrollReveal direction="up" delay={200} duration={600}>
-            <div className="rounded-2xl sm:rounded-3xl border border-neutral-200/90 dark:border-neutral-800/90 bg-[#F9F9FB] dark:bg-[#141414] p-8 sm:p-10 text-left h-full flex flex-col justify-between transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md hover:border-neutral-300 dark:hover:border-neutral-700">
+            <div className="rounded-2xl sm:rounded-3xl border border-neutral-200/90 dark:border-neutral-800/90 bg-[#F9F9FB] dark:bg-[#141414] p-8 sm:p-10 text-left h-full flex flex-col justify-between">
               <div>
                 <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-black dark:text-white mb-3">
                   Industrial governance &amp; RBAC
                 </h3>
                 <p className="text-sm sm:text-[14px] text-neutral-600 dark:text-neutral-400 leading-relaxed font-normal">
-                  VSM 4.0 lets plant managers control who can see and edit each value stream with role-based access, sign-in through Google or Microsoft accounts, and audit logs of every change.
+                  iVSM lets plant managers control who can see and edit each value stream with role-based access, sign-in through Google or Microsoft accounts, and audit logs of every change.
                 </p>
               </div>
 
               <div className="pt-6 sm:pt-8">
                 <button
+                  type="button"
                   onClick={() => onOpenTrial({ mode: 'demo' })}
                   className="px-6 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 transition-all cursor-pointer shadow-xs active:scale-98"
                 >
@@ -116,7 +118,7 @@ export const SecuritySection = ({ onOpenTrial }) => {
             <ScrollReveal key={idx} direction="up" delay={idx * 50} duration={500}>
               <div className="p-3 text-left rounded-xl transition-colors duration-200 hover:bg-neutral-50 dark:hover:bg-neutral-900/60">
                 <div className="mb-2">{cap.icon}</div>
-                <h4 className="text-xs font-bold text-black dark:text-white leading-snug">{cap.title}</h4>
+                <h3 className="text-xs font-bold text-black dark:text-white leading-snug">{cap.title}</h3>
                 <p className="text-[11px] text-neutral-500 mt-0.5 leading-snug">{cap.description}</p>
               </div>
             </ScrollReveal>

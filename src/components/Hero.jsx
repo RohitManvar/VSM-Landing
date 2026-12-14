@@ -198,7 +198,7 @@ export const Hero = ({ onOpenTrial }) => {
 
             {/* Supporting Subtitle */}
             <p className="mt-5 sm:mt-6 text-base sm:text-lg text-neutral-600 dark:text-neutral-400 font-normal leading-relaxed max-w-2xl mx-auto">
-              From Current State to Future State. Smarter Value Stream Mapping with VSM 4.0.
+              From Current State to Future State. Smarter Value Stream Mapping with iVSM.
             </p>
 
           </div>
@@ -298,7 +298,7 @@ export const Hero = ({ onOpenTrial }) => {
 
                 {/* Window Center Breadcrumb */}
                 <div className="min-w-0 flex-1 flex items-center justify-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-mono text-neutral-500 dark:text-neutral-400">
-                  <span className="text-black dark:text-white font-semibold font-sans shrink-0">VSM 4.0 Studio</span>
+                  <span className="text-black dark:text-white font-semibold font-sans shrink-0">iVSM Studio</span>
                   <span className="shrink-0">/</span>
                   {activeTab === 'csm' && <span className="truncate">map-canvas.vsm</span>}
                   {activeTab === 'smart-improve' && <span className="truncate">analyze-diagnostics.vsm</span>}

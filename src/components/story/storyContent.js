@@ -3,7 +3,7 @@
 // Each page tells its own story as an ordered list of steps. Step i occupies the timeline
 // range [i, i + 1] (roughly one screen of scroll); the 3D logo's pose, highlights and the
 // HTML panels all follow the list, so pages can reuse steps in any order.
-//   landing: the product — what VSM 4.0 does.
+//   landing: the product — what iVSM does.
 //   about:   the brand — what the logo means, and who builds it.
 export const STORIES = {
   landing: {
@@ -29,7 +29,7 @@ export const STAGES = { HERO: 0 };
 // Intro before the hero: a big statement with the logo in front of it as clear glass.
 // It lives at negative timeline positions (-INTRO_LENGTH .. 0), so every stage above keeps its number.
 export const INTRO_LENGTH = 1;
-export const INTRO_SENTENCE = 'VSM 4.0 is the smarter way to map, analyze and improve every value stream.';
+export const INTRO_SENTENCE = 'iVSM is the smarter way to map, analyze and improve every value stream.';
 
 // 0 while the intro holds, 1 once the glass logo has become the black hero logo.
 // Stories without an intro are always fully "morphed".
@@ -66,7 +66,7 @@ export const MEANING_ONE = [
   }
 ];
 
-// Second meaning: how VSM 4.0 moves you forward.
+// Second meaning: how iVSM moves you forward.
 export const MEANING_TWO = [
   {
     key: 'csm',
@@ -111,7 +111,7 @@ export const isSecondMeaning = (story, t) => {
   return sw < 0 ? true : t >= sw + 0.5;
 };
 
-// Feature cards the logo explodes into. Every card is a feature that ships in the VSM 4.0 app
+// Feature cards the logo explodes into. Every card is a feature that ships in the iVSM app
 // (checked against the app's code), not a roadmap item.
 export const STORY_FEATURES = [
   {

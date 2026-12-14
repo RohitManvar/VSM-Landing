@@ -54,5 +54,8 @@ export default {
       }
     },
   },
-  plugins: [],
+  plugins: [
+    // Short laptop windows: the pinned scroll story must fit its text in one screen height.
+    ({ addVariant }) => addVariant('short', '@media (min-width: 1024px) and (max-height: 740px)'),
+  ],
 }

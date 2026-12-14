@@ -31,7 +31,7 @@ export const MapAnalyzeImproveShowcase = ({ onOpenTrial }) => {
       id: 'csm',
       title: 'Current State Map',
       subtitle: 'For baseline gemba mapping and process data.',
-      description: 'Map your as-is value stream from gemba data: cycle time, changeover, OEE, rework, rejection and inventory for every step. Type it in or import it from Excel, and VSM 4.0 draws the current-state map with lead time and value-add time.',
+      description: 'Map your as-is value stream from gemba data: cycle time, changeover, OEE, rework, rejection and inventory for every step. Type it in or import it from Excel, and iVSM draws the current-state map with lead time and value-add time.',
       linkText: 'Explore Current State Map Page',
       image: '/assets/vsm-csm-preview.webp',
       badge: 'Current State Map Page',
@@ -162,7 +162,7 @@ export const MapAnalyzeImproveShowcase = ({ onOpenTrial }) => {
                 </div>
 
                 <div className="min-w-0 flex-1 flex items-center justify-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-mono text-neutral-400">
-                  <span className="text-white font-semibold font-sans shrink-0">VSM 4.0 Studio</span>
+                  <span className="text-white font-semibold font-sans shrink-0">iVSM Studio</span>
                   <span className="shrink-0">/</span>
                   <span className="text-neutral-300 truncate">{currentTab.fileBreadcrumb}</span>
                 </div>

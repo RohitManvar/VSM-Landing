@@ -50,3 +50,30 @@
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(100, 116, 139, 0.6);
 }
+
+/* "Request received" tick: the ring draws, the circle fills, then the tick draws.
+   Without motion it simply shows finished. */
+@media (prefers-reduced-motion: no-preference) {
+  .success-tick-ring,
+  .success-tick-mark {
+    stroke-dasharray: 1;
+    animation: success-tick-draw 0.45s ease-out both;
+  }
+  .success-tick-fill {
+    transform-origin: 32px 32px;
+    animation: success-tick-fill 0.35s ease-out 0.35s both;
+  }
+  .success-tick-mark {
+    animation-duration: 0.3s;
+    animation-delay: 0.65s;
+  }
+}
+@keyframes success-tick-draw {
+  from { stroke-dashoffset: 1; opacity: 0; }
+  1% { opacity: 1; }
+  to { stroke-dashoffset: 0; opacity: 1; }
+}
+@keyframes success-tick-fill {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
+}

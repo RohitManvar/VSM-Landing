@@ -1,4 +1,4 @@
-# VSM 4.0 landing page — static site served by nginx.
+# iVSM landing page — static site served by nginx.
 # Runs on the same VPS as LFD Cloud as its own isolated compose project.
 #
 #   docker compose -p vsm-landing up -d --build     → http://127.0.0.1:3120

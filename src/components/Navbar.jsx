@@ -1,11 +1,11 @@
-import { APP_LOGIN_URL, SITE_URL } from '../config/app';
+import { APP_LOGIN_URL } from '../config/app';
 import React, { useState, useRef, useEffect } from 'react';
 import { Menu, X, ArrowUpRight, Sun, Moon, Check, ChevronRight } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { VsmLogo } from './VsmLogo';
 import { LEAD_TIME_REDUCTION, MAP_STEP_SCREENS, VSM_EXAMPLE } from './story/vsmExample';
 
-// `minimal`: only the logo (left) and Login + Try VSM 4.0 (right) — used during the intro.
+// `minimal`: only the logo (left) and Login + Try iVSM (right) — used during the intro.
 const minimalHide = (minimal) => ({
   opacity: minimal ? 0 : 1,
   pointerEvents: minimal ? 'none' : undefined,
@@ -13,7 +13,7 @@ const minimalHide = (minimal) => ({
 });
 
 // Hover previews for Current State Map / Smart Improve / Future State Map. Everything here is
-// real: the screens and figures come from the GR-24 example built in the VSM 4.0 app, and the
+// real: the screens and figures come from the GR-24 example built in the iVSM app, and the
 // points are features the app ships. Each link scrolls to that step on the page.
 const finding = VSM_EXAMPLE.recommendations[0];
 const NAV_PREVIEWS = {
@@ -72,7 +72,7 @@ function NavPreview({ id, onGo }) {
     <div className="w-[420px] rounded-2xl p-5 border border-neutral-200/90 dark:border-neutral-800/90 bg-white/95 dark:bg-[#181818]/95 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.12)] dark:shadow-[0_25px_60px_rgba(0,0,0,0.6)] text-left">
       <div className="flex items-center gap-2">
         <span className={`w-2 h-2 rounded-full ${p.dot}`} />
-        <h4 className="font-bold text-sm text-black dark:text-white">{p.title}</h4>
+        <div className="font-bold text-sm text-black dark:text-white">{p.title}</div>
       </div>
       <p className="mt-1 text-xs text-neutral-600 dark:text-neutral-400">{p.summary}</p>
 
@@ -87,7 +87,15 @@ function NavPreview({ id, onGo }) {
 
       {/* The real app screen, with no text laid over it */}
       <div className="mt-4 rounded-xl overflow-hidden border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-[#121212]">
-        <img src={p.screen.src} alt={p.screen.alt} className="w-full h-32 object-cover object-left-top" />
+        <img
+          src={p.screen.src}
+          alt={p.screen.alt}
+          width={p.screen.w}
+          height={p.screen.h}
+          loading="lazy"
+          decoding="async"
+          className="w-full h-32 object-cover object-left-top"
+        />
       </div>
       <div className="mt-2 text-[10px] font-mono uppercase tracking-wider text-neutral-400">{VSM_EXAMPLE.context}</div>
 
@@ -102,7 +110,7 @@ function NavPreview({ id, onGo }) {
         </div>
       )}
       {p.finding && (
-        <div className="mt-2 rounded-lg bg-neutral-50 dark:bg-[#121212] border border-neutral-200/70 dark:border-neutral-800/70 px-2.5 py-2 text-[11px] leading-snug text-neutral-700 dark:text-neutral-300">
+        <div className="mt-2 whitespace-normal rounded-lg bg-neutral-50 dark:bg-[#121212] border border-neutral-200/70 dark:border-neutral-800/70 px-2.5 py-2 text-[11px] leading-snug text-neutral-700 dark:text-neutral-300">
           {p.finding}
         </div>
       )}
@@ -119,7 +127,7 @@ function NavPreview({ id, onGo }) {
   );
 }
 
-// Features menu: each item is a feature that ships in the VSM 4.0 app (same set as the
+// Features menu: each item is a feature that ships in the iVSM app (same set as the
 // feature cards on the page, which these links scroll to).
 const FEATURE_MENU = [
   'Auto-drawn CSM & FSM Maps',
@@ -175,10 +183,11 @@ export const Navbar = ({ onOpenTrial, onOpenDemo, onNavigatePricing, minimal = f
       {/* ChatGPT Standard Header Height: h-[56px] sm:h-[60px] */}
       <div className="w-full max-w-[1440px] mx-auto px-3 sm:px-8 h-[56px] sm:h-[60px] relative flex items-center justify-between gap-2">
         
-        {/* 1. LEFT: VSM 4.0 Logo and Wordmark (Auto switches Black <-> White) */}
+        {/* 1. LEFT: iVSM Logo and Wordmark (Auto switches Black <-> White) */}
         <div className="flex items-center shrink-0">
           <a
-            href={SITE_URL}
+            href="/"
+            aria-label="iVSM home"
             className="flex items-center gap-2.5 group cursor-pointer shrink-0 whitespace-nowrap"
           >
             <VsmLogo size="md" showText={true} />
@@ -187,6 +196,7 @@ export const Navbar = ({ onOpenTrial, onOpenDemo, onNavigatePricing, minimal = f
 
         {/* 2. CENTER: Navigation Links (Current State Map, Smart Improve, Future State Map, Features, Learn, Pricing) */}
         <nav 
+          aria-label="Primary navigation"
           className="hidden xl:flex items-center gap-2 whitespace-nowrap text-[14px] font-normal text-neutral-600 dark:text-neutral-300 absolute left-1/2 -translate-x-1/2"
           style={minimalHide(minimal)}
           aria-hidden={minimal || undefined}
@@ -202,6 +212,8 @@ export const Navbar = ({ onOpenTrial, onOpenDemo, onNavigatePricing, minimal = f
           >
             <a
               href="#csm" onClick={goToSection('csm')}
+              aria-haspopup="true"
+              aria-expanded={activeDropdown === 'csm'}
               className={`transition-all duration-150 cursor-pointer block ${
                 activeDropdown === 'csm' 
                   ? 'px-3 py-1 rounded-full bg-neutral-100 dark:bg-neutral-800 text-black dark:text-white font-medium' 
@@ -347,7 +359,9 @@ export const Navbar = ({ onOpenTrial, onOpenDemo, onNavigatePricing, minimal = f
             onMouseLeave={handleMouseLeave}
           >
             <a
-              href="#learn"
+              href="#why-vsm"
+              aria-haspopup="true"
+              aria-expanded={activeDropdown === 'learn'}
               className={`transition-all duration-150 cursor-pointer block ${
                 activeDropdown === 'learn' 
                   ? 'px-3 py-1 rounded-full bg-neutral-100 dark:bg-neutral-800 text-black dark:text-white font-medium' 
@@ -410,7 +424,7 @@ export const Navbar = ({ onOpenTrial, onOpenDemo, onNavigatePricing, minimal = f
           </a>
         </nav>
 
-        {/* 3. RIGHT: Login + Try VSM 4.0 (Primary Black Pill Button) + Theme Toggle */}
+        {/* 3. RIGHT: Login + Try iVSM (Primary Black Pill Button) + Theme Toggle */}
         <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           
           {/* Theme Mode Toggle Button */}
@@ -438,12 +452,13 @@ export const Navbar = ({ onOpenTrial, onOpenDemo, onNavigatePricing, minimal = f
             Login
           </a>
 
-          {/* Try VSM 4.0 (Primary Black Pill Button) */}
+          {/* Try iVSM (Primary Black Pill Button) */}
           <button
+            type="button"
             onClick={() => onOpenTrial({ mode: 'trial' })}
             className="h-[34px] sm:h-[36px] px-3.5 sm:px-5 rounded-full text-xs sm:text-[13px] font-medium transition-all duration-150 cursor-pointer shadow-xs active:scale-98 flex items-center justify-center bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 whitespace-nowrap shrink-0"
           >
-            Try VSM 4.0
+            Try iVSM
           </button>
 
           {/* Mobile Menu Icon */}
@@ -485,8 +500,8 @@ export const Navbar = ({ onOpenTrial, onOpenDemo, onNavigatePricing, minimal = f
       <aside
         aria-label="Mobile navigation"
         aria-hidden={!mobileMenuOpen}
-        className={`xl:hidden fixed top-[56px] sm:top-[60px] right-0 bottom-0 z-50 w-[min(320px,85vw)] bg-white/95 dark:bg-[#121212]/95 backdrop-blur-2xl border-l border-neutral-200 dark:border-neutral-800 shadow-2xl px-6 py-6 flex flex-col justify-between overflow-y-auto transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          mobileMenuOpen ? 'translate-x-0 pointer-events-auto' : 'translate-x-full pointer-events-none'
+        className={`xl:hidden fixed top-[56px] sm:top-[60px] right-0 bottom-0 z-50 w-[min(320px,85vw)] bg-white/95 dark:bg-[#121212]/95 backdrop-blur-2xl border-l border-neutral-200 dark:border-neutral-800 px-6 py-6 flex flex-col justify-between overflow-y-auto transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          mobileMenuOpen ? 'translate-x-0 pointer-events-auto shadow-2xl' : 'translate-x-full pointer-events-none'
         }`}
       >
         <div className="space-y-1 text-[15px] font-sans text-neutral-800 dark:text-neutral-200">
@@ -552,7 +567,7 @@ export const Navbar = ({ onOpenTrial, onOpenDemo, onNavigatePricing, minimal = f
             tabIndex={mobileMenuOpen ? 0 : -1}
             className="flex-1 h-[40px] rounded-full text-center text-xs font-semibold bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 flex items-center justify-center whitespace-nowrap cursor-pointer transition-colors"
           >
-            Try VSM 4.0
+            Try iVSM
           </button>
         </div>
       </aside>

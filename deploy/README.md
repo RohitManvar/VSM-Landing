@@ -1,4 +1,4 @@
-# Deploying the VSM 4.0 landing page (`vsm.faberinfinite.com`)
+# Deploying the iVSM landing page (`vsm.faberinfinite.com`)
 
 Same pattern as LFD Cloud: a push to `production` runs GitHub Actions →
 build → SSH to the VPS → `deploy/deploy.sh`, which rebuilds the `vsm-landing`

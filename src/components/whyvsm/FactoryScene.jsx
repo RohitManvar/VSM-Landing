@@ -5,9 +5,13 @@ import * as THREE from 'three';
 
 // A small production line (supplier → 5 process steps → customer) built from plain shapes.
 // The same scene changes state as the page scrolls, one "beat" per Value Stream Mapping benefit:
-//   0 see the whole flow · 1 one shared language (folds flat into a 2D map) · 2 hidden waste
-//   3 real lead time · 4 bottleneck vs takt · 5 decide with data · 6 future state · 7 faster delivery
+//   0 hidden waste · 1 real lead time · 2 bottleneck vs takt · 3 future state · 4 faster delivery
+//   5 see the whole flow · 6 one shared language (folds flat into a 2D map) · 7 decide with data
+// Beats 3 and 4 show the improved line; the beats after them go back to today's line.
 // The parent writes the target beat (a float, 0–7) into beatRef; nothing here re-renders on scroll.
+
+// Beat numbers, in the order of BENEFITS in WhyVsmSection.
+const BEAT = { waste: 0, leadTime: 1, bottleneck: 2, future: 3, delivery: 4, flow: 5, language: 6, data: 7 };
 
 const lerp = THREE.MathUtils.lerp;
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
@@ -44,14 +48,14 @@ const DATA = [
 
 // Camera per beat: where it sits and what it looks at.
 const CAMERAS = [
-  { pos: [0, 7, 14.5], look: [0, 0.6, 0] },
-  { pos: [0, 1.3, 16], look: [0, 1.3, 0] },
-  { pos: [-1.2, 4.6, 10.5], look: [-0.4, 0.6, 0.6] },
-  { pos: [0, 6.5, 11], look: [0, -0.1, 1.5] },
-  { pos: [0, 3.4, 12.5], look: [0, 1.6, 0] },
-  { pos: [0, 5, 12.5], look: [0, 1.3, 0] },
-  { pos: [0, 7, 14.5], look: [0, 0.6, 0] },
-  { pos: [0, 6, 12.5], look: [0, 0.2, 1.0] }
+  { pos: [-1.2, 4.6, 10.5], look: [-0.4, 0.6, 0.6] }, // waste
+  { pos: [0, 6.5, 11], look: [0, -0.1, 1.5] }, // leadTime
+  { pos: [0, 3.4, 12.5], look: [0, 1.6, 0] }, // bottleneck
+  { pos: [0, 7, 14.5], look: [0, 0.6, 0] }, // future
+  { pos: [0, 6, 12.5], look: [0, 0.2, 1.0] }, // delivery
+  { pos: [0, 7, 14.5], look: [0, 0.6, 0] }, // flow
+  { pos: [0, 1.3, 16], look: [0, 1.3, 0] }, // language
+  { pos: [0, 5, 12.5], look: [0, 1.3, 0] } // data
 ];
 
 const THEMES = {
@@ -111,8 +115,8 @@ function Controller({ S, beatRef }) {
     S.b = lerp(S.b, beatRef.current, 1 - Math.exp(-dt * 4.5));
     const b = Math.min(7, Math.max(0, S.b));
     for (let i = 0; i < 8; i++) S.w[i] = clamp01(1 - Math.abs(b - i));
-    S.future = smooth(5.3, 6, b);
-    S.flatten = ease(S.w[1]);
+    S.future = smooth(BEAT.future - 0.7, BEAT.future, b) * (1 - smooth(BEAT.delivery, BEAT.delivery + 0.7, b));
+    S.flatten = ease(S.w[BEAT.language]);
 
     const i0 = Math.floor(b);
     const i1 = Math.min(7, i0 + 1);
@@ -122,7 +126,7 @@ function Controller({ S, beatRef }) {
     look.set(lerp(a.look[0], c.look[0], f), lerp(a.look[1], c.look[1], f), lerp(a.look[2], c.look[2], f));
     pos.set(lerp(a.pos[0], c.pos[0], f), lerp(a.pos[1], c.pos[1], f), lerp(a.pos[2], c.pos[2], f));
     // Narrow canvases pull the camera back so the whole line still fits.
-    const k = Math.max(1, 1.8 / (size.width / size.height));
+    const k = Math.max(1, 2 / (size.width / size.height));
     tmp.copy(pos).sub(look).multiplyScalar(k).add(look);
     camera.position.copy(tmp);
     camera.lookAt(look);
@@ -160,7 +164,7 @@ function Stations({ S, th }) {
   const bottleneckMat = useRef();
   useFrame(() => {
     if (bottleneckMat.current) {
-      bottleneckMat.current.emissiveIntensity = ease(S.w[4]) * (1 - S.future) * 0.55;
+      bottleneckMat.current.emissiveIntensity = ease(S.w[BEAT.bottleneck]) * (1 - S.future) * 0.55;
     }
   });
   return (
@@ -192,7 +196,7 @@ function Piles({ S, th }) {
   const grey = useMemo(() => new THREE.Color(), []);
   const red = useMemo(() => new THREE.Color(RED), []);
   useFrame(() => {
-    const glow = ease(S.w[2]) * (1 - S.future) * (0.8 + 0.2 * Math.sin(S.t * 4));
+    const glow = ease(S.w[BEAT.waste]) * (1 - S.future) * (0.8 + 0.2 * Math.sin(S.t * 4));
     mat.color.copy(grey.set(th.pile)).lerp(red, glow);
     mat.emissive.copy(red).multiplyScalar(glow * 0.25);
     GAP_X.forEach((_, g) => {
@@ -234,7 +238,7 @@ function Parts({ S, th }) {
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
     const show = Math.max(0.0001, 1 - S.flatten);
-    const tint = 0.35 + 0.65 * Math.max(ease(S.w[3]), ease(S.w[7]));
+    const tint = 0.35 + 0.65 * Math.max(ease(S.w[BEAT.leadTime]), ease(S.w[BEAT.delivery]));
     for (let i = 0; i < PART_COUNT; i++) {
       let x = xs[i];
       let v = lerp(0.5, 1.3, S.future);
@@ -292,7 +296,7 @@ function Rework({ S }) {
     []
   );
   useFrame((_, delta) => {
-    const vis = ease(S.w[2]) * (1 - S.future);
+    const vis = ease(S.w[BEAT.waste]) * (1 - S.future);
     cubes.current.forEach((m, i) => {
       if (!m) return;
       const s = (S.t * 0.3 + i / 3) % 1;
@@ -331,7 +335,7 @@ function InfoFlow({ S }) {
     ];
   }, []);
   useFrame((_, delta) => {
-    const o = 0.16 + 0.84 * Math.max(ease(S.w[0]), S.flatten * 0.9, ease(S.w[5]) * 0.5);
+    const o = 0.16 + 0.84 * Math.max(ease(S.w[BEAT.flow]), S.flatten * 0.9, ease(S.w[BEAT.data]) * 0.5);
     refs.current.forEach((l) => {
       if (!l) return;
       l.material.opacity = o;
@@ -368,7 +372,7 @@ function Ladder({ S, th }) {
   const waitLabel = useRef();
   const vaLabel = useRef();
   const end = useRef();
-  const vis = (s) => Math.max(ease(s.w[3]), ease(s.w[7]), s.flatten * 0.8);
+  const vis = (s) => Math.max(ease(s.w[BEAT.leadTime]), ease(s.w[BEAT.delivery]), s.flatten * 0.8);
   useFrame(() => {
     const v = vis(S);
     if (group.current) group.current.visible = v > 0.01;
@@ -408,14 +412,14 @@ function Ladder({ S, th }) {
         </mesh>
       ))}
       <group ref={waitLabel}>
-        <Label S={S} weight={(s) => Math.max(ease(s.w[3]), ease(s.w[7])) * (1 - s.future * 0.4)} position={[0, 0, 0]}>Waiting time</Label>
+        <Label S={S} weight={(s) => Math.max(ease(s.w[BEAT.leadTime]), ease(s.w[BEAT.delivery])) * (1 - s.future * 0.4)} position={[0, 0, 0]}>Waiting time</Label>
       </group>
       <group ref={vaLabel}>
-        <Label S={S} weight={(s) => Math.max(ease(s.w[3]), ease(s.w[7]))} position={[0, 0, 0]} tone="green">Value-add time</Label>
+        <Label S={S} weight={(s) => Math.max(ease(s.w[BEAT.leadTime]), ease(s.w[BEAT.delivery]))} position={[0, 0, 0]} tone="green">Value-add time</Label>
       </group>
       <group ref={end}>
-        <Label S={S} weight={(s) => ease(s.w[3]) * (1 - s.future)} position={[0.7, 0, 0]}>Total lead time</Label>
-        <Label S={S} weight={(s) => ease(s.w[7]) * s.future} position={[0.9, 0, 0]} tone="green">Shorter lead time</Label>
+        <Label S={S} weight={(s) => ease(s.w[BEAT.leadTime]) * (1 - s.future)} position={[0.7, 0, 0]}>Total lead time</Label>
+        <Label S={S} weight={(s) => ease(s.w[BEAT.delivery]) * s.future} position={[0.9, 0, 0]} tone="green">Shorter lead time</Label>
       </group>
     </group>
   );
@@ -431,7 +435,8 @@ function Bottleneck({ S, th }) {
   const neutral = useMemo(() => new THREE.Color(), []);
   const amber = useMemo(() => new THREE.Color(AMBER), []);
   useFrame(() => {
-    const grow = Math.max(ease(S.w[4]), ease(S.w[6]));
+    // Summed, not max: the two beats are neighbours, so the bars stay up while they rebalance.
+    const grow = clamp01(ease(S.w[BEAT.bottleneck]) + ease(S.w[BEAT.future]));
     if (group.current) group.current.visible = grow > 0.01;
     neutral.set(th.bar);
     STATION_X.forEach((_, i) => {
@@ -468,9 +473,9 @@ function Bottleneck({ S, th }) {
         <boxGeometry args={[10.4, 0.018, 0.018]} />
         <meshBasicMaterial ref={edge} color={AMBER} transparent opacity={0} />
       </mesh>
-      <Label S={S} weight={(s) => Math.max(ease(s.w[4]), ease(s.w[6]))} position={[5.9, top, 0.4]} tone="amber">Takt time</Label>
-      <Label S={S} weight={(s) => ease(s.w[4]) * (1 - s.future)} position={[0, STATION_H + CT_NOW[2] + 0.35, 0]} tone="amber">Bottleneck</Label>
-      <Label S={S} weight={(s) => ease(s.w[6])} position={[0, top + 0.55, 0]} tone="green">Balanced to takt</Label>
+      <Label S={S} weight={(s) => ease(s.w[BEAT.bottleneck]) + ease(s.w[BEAT.future])} position={[5.9, top, 0.4]} tone="amber">Takt time</Label>
+      <Label S={S} weight={(s) => ease(s.w[BEAT.bottleneck]) * (1 - s.future)} position={[0, STATION_H + CT_NOW[2] + 0.35, 0]} tone="amber">Bottleneck</Label>
+      <Label S={S} weight={(s) => ease(s.w[BEAT.future])} position={[0, top + 0.55, 0]} tone="green">Balanced to takt</Label>
     </group>
   );
 }
@@ -509,8 +514,8 @@ function FutureParts({ S }) {
           </mesh>
         ))}
       </group>
-      <Label S={S} weight={(s) => s.future * Math.max(ease(s.w[6]), ease(s.w[7]) * 0.7)} position={[GAP_X[1], 0.55, 0]} tone="green">FIFO lane</Label>
-      <Label S={S} weight={(s) => s.future * Math.max(ease(s.w[6]), ease(s.w[7]) * 0.7)} position={[GAP_X[3], 1.05, 0]} tone="green">Supermarket</Label>
+      <Label S={S} weight={(s) => s.future * Math.max(ease(s.w[BEAT.future]), ease(s.w[BEAT.delivery]) * 0.7)} position={[GAP_X[1], 0.55, 0]} tone="green">FIFO lane</Label>
+      <Label S={S} weight={(s) => s.future * Math.max(ease(s.w[BEAT.future]), ease(s.w[BEAT.delivery]) * 0.7)} position={[GAP_X[3], 1.05, 0]} tone="green">Supermarket</Label>
     </>
   );
 }
@@ -552,7 +557,7 @@ function DataCards({ S }) {
 function DataCard({ S, index, x }) {
   const ref = useRef();
   useFrame(() => {
-    const o = ease(S.w[5]);
+    const o = ease(S.w[BEAT.data]);
     if (!ref.current) return;
     ref.current.style.opacity = o;
     ref.current.style.visibility = o < 0.02 ? 'hidden' : 'visible';
@@ -621,13 +626,13 @@ function Line3D({ S, th }) {
       <FutureParts S={S} />
       <Truck S={S} th={th} />
       <DataCards S={S} />
-      <Label S={S} weight={(s) => Math.max(ease(s.w[0]), s.flatten)} position={[SUPPLIER_X, 1.55, 0]}>Supplier</Label>
-      <Label S={S} weight={(s) => Math.max(ease(s.w[0]), s.flatten)} position={[CUSTOMER_X, 1.55, 0]}>Customer</Label>
-      <Label S={S} weight={(s) => Math.max(ease(s.w[0]), s.flatten, ease(s.w[5]) * 0.6)} position={[0, 3.0, 0]} tone="plain">Production control</Label>
-      <Label S={S} weight={(s) => ease(s.w[0])} position={[4.2, 3.55, 0]} tone="blue">Information flow</Label>
-      <Label S={S} weight={(s) => ease(s.w[0])} position={[-2.9, -0.05, CONVEYOR_Z + 0.55]}>Material flow</Label>
-      <Label S={S} weight={(s) => ease(s.w[2]) * (1 - s.future)} position={[0, 1.95, CONVEYOR_Z]} tone="red">Rework</Label>
-      <Label S={S} weight={(s) => ease(s.w[2]) * (1 - s.future)} position={[GAP_X[2], 1.05, 0]} tone="red">Waiting inventory</Label>
+      <Label S={S} weight={(s) => Math.max(ease(s.w[BEAT.flow]), s.flatten)} position={[SUPPLIER_X, 1.55, 0]}>Supplier</Label>
+      <Label S={S} weight={(s) => Math.max(ease(s.w[BEAT.flow]), s.flatten)} position={[CUSTOMER_X, 1.55, 0]}>Customer</Label>
+      <Label S={S} weight={(s) => Math.max(ease(s.w[BEAT.flow]), s.flatten, ease(s.w[BEAT.data]) * 0.6)} position={[0, 3.0, 0]} tone="plain">Production control</Label>
+      <Label S={S} weight={(s) => ease(s.w[BEAT.flow])} position={[4.2, 3.55, 0]} tone="blue">Information flow</Label>
+      <Label S={S} weight={(s) => ease(s.w[BEAT.flow])} position={[-2.9, -0.05, CONVEYOR_Z + 0.55]}>Material flow</Label>
+      <Label S={S} weight={(s) => ease(s.w[BEAT.waste]) * (1 - s.future)} position={[0, 1.95, CONVEYOR_Z]} tone="red">Rework</Label>
+      <Label S={S} weight={(s) => ease(s.w[BEAT.waste]) * (1 - s.future)} position={[GAP_X[2], 1.05, 0]} tone="red">Waiting inventory</Label>
       {STATION_X.map((x, i) => (
         <Label key={x} S={S} weight={(s) => s.flatten} position={[x, STATION_H / 2, 0]} tone="plain">Step {i + 1}</Label>
       ))}
@@ -642,7 +647,7 @@ export const FactoryScene = React.memo(function FactoryScene({ beatRef, dark, ac
     <Canvas
       dpr={[1, 2]}
       frameloop={active ? 'always' : 'never'}
-      camera={{ position: [0, 7, 14.5], fov: 35 }}
+      camera={{ position: CAMERAS[0].pos, fov: 35 }}
       gl={{ alpha: true, antialias: true }}
       style={{ position: 'absolute', inset: 0 }}
     >

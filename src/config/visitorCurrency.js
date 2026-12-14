@@ -9,6 +9,7 @@
 // country via IP lookup (so VPNs and travellers see the currency for their IP
 // region) with time zone as a fallback if the lookup fails or times out.
 export function visitorCurrency() {
+  if (typeof window === 'undefined') return 'USD';
   try {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
     if (/^Asia\/(Kolkata|Calcutta)$/.test(tz)) return 'INR';

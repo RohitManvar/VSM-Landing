@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { X, CheckCircle2, ArrowRight, ArrowUpRight, Sparkles, Building, Mail, User } from 'lucide-react';
+import { X, ArrowRight, ArrowUpRight, Building, Mail, User } from 'lucide-react';
 import { APP_SIGNUP_URL, SALES_EMAIL, LEADS_API_URL } from '../config/app';
 
 // "Book a demo" / "Contact sales" request. Trials don't come here: they go
@@ -16,6 +16,7 @@ export const LeadModal = ({ isOpen, onClose, initialData = {} }) => {
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({}); // by input id
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -24,6 +25,23 @@ export const LeadModal = ({ isOpen, onClose, initialData = {} }) => {
     return () => window.removeEventListener('keydown', onKey);
   }, [isOpen, onClose]);
 
+  useEffect(() => { if (!isOpen) setFieldErrors({}); }, [isOpen]);
+
+  // The page behind stays still while the form is open. The padding fills the space the
+  // scrollbar leaves, so the page doesn't shift sideways.
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const { style } = document.body;
+    const prev = { overflow: style.overflow, paddingRight: style.paddingRight };
+    const scrollbar = window.innerWidth - document.documentElement.clientWidth;
+    style.overflow = 'hidden';
+    if (scrollbar > 0) style.paddingRight = `${scrollbar}px`;
+    return () => {
+      style.overflow = prev.overflow;
+      style.paddingRight = prev.paddingRight;
+    };
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   const plan = initialData.plan && initialData.plan !== 'Trial' ? initialData.plan : null;
@@ -31,6 +49,19 @@ export const LeadModal = ({ isOpen, onClose, initialData = {} }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (sending) return;
+    // Own messages under each field instead of the browser's popup (the form is noValidate).
+    const problems = {};
+    if (!fullName.trim()) problems['lm-name'] = 'Enter your full name.';
+    if (!workEmail.trim()) problems['lm-email'] = 'Enter your work email.';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(workEmail.trim())) problems['lm-email'] = 'Enter a valid email, like name@company.com.';
+    if (!companyName.trim()) problems['lm-company'] = 'Enter your company or plant.';
+    setFieldErrors(problems);
+    const firstProblem = Object.keys(problems)[0];
+    if (firstProblem) {
+      setError('');
+      document.getElementById(firstProblem)?.focus();
+      return;
+    }
     setSending(true);
     setError('');
     try {
@@ -66,11 +97,26 @@ export const LeadModal = ({ isOpen, onClose, initialData = {} }) => {
     onClose();
   };
 
-  const inputCls = 'w-full pl-10 pr-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 rounded-xl focus:border-slate-400 focus:bg-white focus:outline-none transition-colors';
+  // 16px on phones: iOS Safari zooms the page when a focused field's text is smaller.
+  const inputCls = 'w-full pl-10 pr-3.5 py-2.5 text-base sm:text-sm bg-slate-50 border text-slate-900 placeholder-slate-400 rounded-xl focus:bg-white focus:outline-none transition-colors';
+  const fieldProps = (id, setValue) => ({
+    id,
+    required: true,
+    onChange: (e) => {
+      setValue(e.target.value);
+      if (fieldErrors[id]) setFieldErrors(({ [id]: _, ...rest }) => rest);
+    },
+    className: `${inputCls} ${fieldErrors[id] ? 'border-red-400 focus:border-red-500' : 'border-slate-200 focus:border-slate-400'}`,
+    'aria-invalid': Boolean(fieldErrors[id]),
+    'aria-describedby': fieldErrors[id] ? `${id}-error` : undefined,
+  });
+  const fieldError = (id) => fieldErrors[id] && (
+    <p id={`${id}-error`} className="mt-1 text-xs text-red-600">{fieldErrors[id]}</p>
+  );
 
   return (
     <div
-      className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-md animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-[rgb(17_19_24/22%)] backdrop-blur-[4px] animate-in fade-in duration-150"
       onClick={handleClose}
     >
       <div className="min-h-full flex items-center justify-center p-3 sm:p-4">
@@ -91,9 +137,11 @@ export const LeadModal = ({ isOpen, onClose, initialData = {} }) => {
 
         {submitted ? (
           <div className="text-center py-6">
-            <div className="w-14 h-14 bg-emerald-50 text-emerald-600 rounded-2xl border border-emerald-200 flex items-center justify-center mx-auto mb-4">
-              <CheckCircle2 className="w-8 h-8" />
-            </div>
+            <svg viewBox="0 0 64 64" className="success-tick w-16 h-16 mx-auto mb-4 text-emerald-600" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle className="success-tick-fill" cx="32" cy="32" r="30" fill="currentColor" />
+              <circle className="success-tick-ring" cx="32" cy="32" r="30" pathLength="1" stroke="currentColor" strokeWidth="3" transform="rotate(-90 32 32)" />
+              <path className="success-tick-mark" d="M20 33l8.5 8.5L45 25" pathLength="1" stroke="#fff" strokeWidth="5" />
+            </svg>
             <h3 className="text-2xl font-extrabold text-slate-900 tracking-tight">Request received</h3>
             <p className="mt-2 text-sm text-slate-600 leading-relaxed max-w-sm mx-auto">
               Thanks, {fullName.split(' ')[0] || 'there'}. Our team will reply to <strong>{workEmail}</strong> within one business day.
@@ -113,19 +161,18 @@ export const LeadModal = ({ isOpen, onClose, initialData = {} }) => {
         ) : (
           <div>
             <div className="mb-6">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-medium tracking-wide bg-slate-100 border border-slate-200 text-slate-700 mb-3">
-                <Sparkles className="w-3 h-3 text-blue-600" />
-                <span>{plan ? `${plan} plan` : 'Live product demo'}</span>
-              </div>
+              <p className="mb-2 pr-10 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+                {plan ? 'Contact sales' : 'Live product demo'}
+              </p>
               <h3 id="lead-modal-title" className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-                {plan === 'Enterprise' ? 'Talk to us about Enterprise' : 'Book a guided VSM 4.0 walkthrough'}
+                {plan ? `Talk to us about ${plan}` : 'Book a guided iVSM walkthrough'}
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 mt-1">
-                Tell us about your plant and we'll show you VSM 4.0 on a value stream like yours.
+                Tell us about your plant and we'll show you iVSM on a value stream like yours.
               </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} noValidate className="space-y-4">
               {/* Honeypot: off-screen and skipped by keyboard and screen readers. */}
               <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }}>
                 <label htmlFor="lm-website">Website</label>
@@ -136,18 +183,18 @@ export const LeadModal = ({ isOpen, onClose, initialData = {} }) => {
                 <label htmlFor="lm-name" className="block text-xs font-medium text-slate-700 mb-1">Full name</label>
                 <div className="relative">
                   <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input id="lm-name" type="text" required placeholder="e.g. Ramesh Patel" value={fullName}
-                    onChange={(e) => setFullName(e.target.value)} className={inputCls} />
+                  <input type="text" placeholder="e.g. Ramesh Patel" value={fullName} {...fieldProps('lm-name', setFullName)} />
                 </div>
+                {fieldError('lm-name')}
               </div>
 
               <div>
                 <label htmlFor="lm-email" className="block text-xs font-medium text-slate-700 mb-1">Work email</label>
                 <div className="relative">
                   <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input id="lm-email" type="email" required placeholder="name@company.com" value={workEmail}
-                    onChange={(e) => setWorkEmail(e.target.value)} className={inputCls} />
+                  <input type="email" placeholder="name@company.com" value={workEmail} {...fieldProps('lm-email', setWorkEmail)} />
                 </div>
+                {fieldError('lm-email')}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -155,14 +202,14 @@ export const LeadModal = ({ isOpen, onClose, initialData = {} }) => {
                   <label htmlFor="lm-company" className="block text-xs font-medium text-slate-700 mb-1">Company / plant</label>
                   <div className="relative">
                     <Building className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                    <input id="lm-company" type="text" required placeholder="Manufacturing Ltd" value={companyName}
-                      onChange={(e) => setCompanyName(e.target.value)} className={inputCls} />
+                    <input type="text" placeholder="Manufacturing Ltd" value={companyName} {...fieldProps('lm-company', setCompanyName)} />
                   </div>
+                  {fieldError('lm-company')}
                 </div>
                 <div>
                   <label htmlFor="lm-role" className="block text-xs font-medium text-slate-700 mb-1">Your role</label>
                   <select id="lm-role" value={role} onChange={(e) => setRole(e.target.value)}
-                    className="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 text-slate-900 rounded-xl focus:border-slate-400 focus:bg-white focus:outline-none transition-colors">
+                    className="w-full px-3 py-2.5 text-base sm:text-sm bg-slate-50 border border-slate-200 text-slate-900 rounded-xl focus:border-slate-400 focus:bg-white focus:outline-none transition-colors">
                     <option>Industrial Engineer</option>
                     <option>Lean Consultant</option>
                     <option>Plant / Ops Manager</option>
@@ -176,7 +223,7 @@ export const LeadModal = ({ isOpen, onClose, initialData = {} }) => {
                 <label htmlFor="lm-msg" className="block text-xs font-medium text-slate-700 mb-1">What would you like to see? <span className="text-slate-400">(optional)</span></label>
                 <textarea id="lm-msg" rows={3} value={message} onChange={(e) => setMessage(e.target.value)}
                   placeholder="e.g. 3 assembly lines, 2 plants, mapping lead time from supplier to customer"
-                  className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 rounded-xl focus:border-slate-400 focus:bg-white focus:outline-none transition-colors resize-none" />
+                  className="w-full px-3.5 py-2.5 text-base sm:text-sm bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 rounded-xl focus:border-slate-400 focus:bg-white focus:outline-none transition-colors resize-none" />
               </div>
 
               <div className="pt-2">

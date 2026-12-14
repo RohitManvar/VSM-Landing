@@ -2,7 +2,9 @@ import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 
 import { ArrowUpRight, ArrowDown, ChevronDown, Rotate3d, Table2, Layers, Sparkles, Workflow, FileText, Users } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { COMPANY_URL } from '../../config/app';
+import { VsmMarkSvg } from '../VsmLogo';
 import {
+  INTRO_SENTENCE,
   MEANING_ONE,
   MEANING_TWO,
   NODE_STEPS,
@@ -93,6 +95,7 @@ function CtaButtons({ onOpenTrial }) {
   return (
     <div className="mt-5 sm:mt-7 lg:mt-9 flex flex-wrap items-center gap-4 sm:gap-6">
       <button
+        type="button"
         onClick={() => onOpenTrial({ mode: 'trial' })}
         className="px-5 py-2.5 sm:px-7 sm:py-3 rounded-full font-semibold text-xs sm:text-sm shadow-md active:scale-98 cursor-pointer bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 transition-colors"
       >
@@ -157,16 +160,19 @@ function NodePanel({ t, step, node, index, eyebrow, showImage }) {
         >
           {node.word}
         </h2>
-        <p className="mt-3 sm:mt-5 text-xl sm:text-2xl xl:text-3xl font-bold tracking-tight text-black dark:text-white">{node.headline}</p>
+        <h3 className="mt-3 sm:mt-5 text-xl sm:text-2xl xl:text-3xl font-bold tracking-tight text-black dark:text-white">{node.headline}</h3>
         <p className="mt-2 sm:mt-4 text-sm sm:text-base xl:text-lg leading-relaxed text-neutral-600 dark:text-neutral-400">{node.body}</p>
         {showImage && node.image && (
           // The real screen from the app, so each step shows the product itself.
           <div className="mt-6 rounded-2xl overflow-hidden border border-neutral-200 dark:border-neutral-800 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.25)] bg-neutral-100 dark:bg-[#181818]">
             <img
               src={node.image}
-              alt={`${node.headline.replace(/\.$/, '')} in VSM 4.0`}
+              alt={`${node.headline.replace(/\.$/, '')} in iVSM`}
+              width={1920}
+              height={1080}
               className="w-full max-h-[28vh] object-cover object-top"
               loading="lazy"
+              decoding="async"
             />
           </div>
         )}
@@ -175,7 +181,7 @@ function NodePanel({ t, step, node, index, eyebrow, showImage }) {
   );
 }
 
-// Left-hand stage on the landing page: the real VSM 4.0 screens for the worked example,
+// Left-hand stage on the landing page: the real iVSM screens for the worked example,
 // in a slightly tilted app window. It takes over from the logo as Map arrives and
 // crossfades CSM → FS Planner → FSM as the steps go by. Each screen opens on the whole
 // value stream, then zooms into the part that matters for its step and pins it.
@@ -255,7 +261,15 @@ function ZoomedScreen({ screen, focus, amount: scrollAmount, weight, active }) {
           willChange: 'transform'
         }}
       >
-        <img src={screen.src} alt={screen.alt} className="absolute inset-0 w-full h-full" />
+        <img
+          src={screen.src}
+          alt={screen.alt}
+          width={screen.w}
+          height={screen.h}
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 w-full h-full"
+        />
         {focus.box && (
           <div
             className="absolute rounded-md ring-2 ring-orange-500/80 shadow-[0_0_0_9999px_rgba(248,249,251,0.35)] transition-all duration-500"
@@ -342,8 +356,10 @@ function ScreenStage({ t, story, finding = 0 }) {
   const weights = { csm: 1 - imp, improve: imp * (1 - fsm), fsm };
   const active = fsm > 0.5 ? 'fsm' : imp > 0.5 ? 'improve' : 'csm';
   return (
+    // xl: the right edge follows the text column (MapPanel, max-w-7xl centred) and the left padding
+    // caps the window's size, so the two never overlap on wide monitors.
     <div
-      className="pointer-events-none absolute inset-x-0 top-5 sm:top-[10%] lg:top-0 lg:inset-y-0 lg:right-auto lg:w-[51%] xl:w-[54%] flex items-start lg:items-center px-4 pr-10 sm:px-8 sm:pr-14 lg:pl-8 xl:pl-14 lg:pr-4 xl:pr-6"
+      className="pointer-events-none absolute inset-x-0 top-5 sm:top-[10%] lg:top-0 lg:inset-y-0 lg:right-auto lg:w-[51%] xl:w-[calc(50%+51px)] flex items-start lg:items-center px-4 pr-10 sm:px-8 sm:pr-14 lg:pl-8 xl:pl-[max(3.5rem,calc(50%-54rem))] lg:pr-4 xl:pr-6"
       style={{ opacity: v, perspective: '1600px' }}
       aria-hidden={v < 0.5}
     >
@@ -356,7 +372,7 @@ function ScreenStage({ t, story, finding = 0 }) {
           transformOrigin: '30% 50%'
         }}
       >
-        {/* App-style top bar with the VSM 4.0 step tracker, in each step's colour */}
+        {/* App-style top bar with the iVSM step tracker, in each step's colour */}
         <div className="h-8 sm:h-10 px-2.5 sm:px-4 flex items-center gap-1.5 sm:gap-3 border-b border-neutral-200/80 dark:border-neutral-800 bg-neutral-50 dark:bg-[#1A1A1A]">
           <div className="flex gap-1 sm:gap-1.5 shrink-0">
             <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-[#FF5F56]" />
@@ -418,11 +434,11 @@ function MapPanel({ t, step, stepKey, index, finding = 0, onFinding }) {
           <span className="h-px w-5 xl:w-6 bg-neutral-300 dark:bg-neutral-700" />
           <span className="whitespace-nowrap">0{index + 1} / 03</span>
         </div>
-        <h2 className={`text-3xl sm:text-4xl lg:text-5xl xl:text-7xl font-extrabold tracking-[-0.045em] leading-none ${copy.textClass}`}>
+        <h2 className={`text-3xl sm:text-4xl lg:text-5xl xl:text-7xl short:!text-5xl font-extrabold tracking-[-0.045em] leading-none ${copy.textClass}`}>
           {copy.word}
         </h2>
-        <p className="mt-1.5 sm:mt-3 xl:mt-5 text-lg sm:text-xl xl:text-3xl font-bold tracking-tight text-black dark:text-white">{copy.headline}</p>
-        <p className="mt-1 sm:mt-2.5 xl:mt-3 text-xs sm:text-sm xl:text-lg leading-relaxed text-neutral-600 dark:text-neutral-400">{copy.body}</p>
+        <h3 className="mt-1.5 sm:mt-3 xl:mt-5 short:!mt-2 text-lg sm:text-xl xl:text-3xl short:!text-2xl font-bold tracking-tight text-black dark:text-white">{copy.headline}</h3>
+        <p className="mt-1 sm:mt-2.5 xl:mt-3 short:!mt-2 text-xs sm:text-sm xl:text-lg short:!text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">{copy.body}</p>
 
         {stepKey === 'fsm' && (
           <div className="mt-3 sm:mt-4 lg:mt-6 rounded-xl bg-neutral-100/80 dark:bg-neutral-900 px-3 py-2.5 sm:px-4 sm:py-3.5">
@@ -460,7 +476,7 @@ function MapPanel({ t, step, stepKey, index, finding = 0, onFinding }) {
 
         {stepKey === 'improve' && (
           // Smart Improve's ranked recommendations; the numbers match the bursts on the map.
-          <ol className="mt-2.5 sm:mt-4 xl:mt-6 space-y-1.5 sm:space-y-2 xl:space-y-2.5">
+          <ol className="mt-2.5 sm:mt-4 xl:mt-6 short:!mt-3 space-y-1.5 sm:space-y-2 xl:space-y-2.5">
             {VSM_EXAMPLE.recommendations.map((r, i) => (
               // The first two findings are the two cards in the screen: hovering one zooms to it.
               <li
@@ -503,6 +519,7 @@ function MapPanel({ t, step, stepKey, index, finding = 0, onFinding }) {
 
 export const ScrollStory = ({ story = STORIES.landing, onOpenTrial, onIntroChange }) => {
   const { theme } = useTheme();
+  const [mounted, setMounted] = useState(false);
   const sectionRef = useRef(null);
   const cardSlotsRef = useRef([]);
   const stageRef = useRef(null);
@@ -516,6 +533,10 @@ export const ScrollStory = ({ story = STORIES.landing, onOpenTrial, onIntroChang
   const steps = story.steps;
   const lastStep = steps.length - 1;
   const isLanding = story === STORIES.landing;
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // The header stays minimal while the intro statement is on screen.
   const inIntro = story.intro && t < -0.35;
@@ -585,7 +606,7 @@ export const ScrollStory = ({ story = STORIES.landing, onOpenTrial, onIntroChang
           step={i}
           node={node}
           index={(second ? MEANING_TWO : MEANING_ONE).indexOf(node)}
-          eyebrow={second ? 'How VSM 4.0 works' : 'What VSM connects'}
+          eyebrow={second ? <>How <span className="normal-case">iVSM</span> works</> : 'What VSM connects'}
           showImage={isLanding}
         />
       );
@@ -622,7 +643,7 @@ export const ScrollStory = ({ story = STORIES.landing, onOpenTrial, onIntroChang
                   </span>
                 </h2>
                 <p className="mt-3 sm:mt-4 lg:mt-6 text-sm sm:text-base lg:text-lg text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-lg">
-                  Lean transformation specialists in global operational excellence. VSM 4.0 puts their value stream
+                  Lean transformation specialists in global operational excellence. iVSM puts their value stream
                   mapping practice into one digital platform for your team.
                 </p>
                 <a
@@ -645,14 +666,14 @@ export const ScrollStory = ({ story = STORIES.landing, onOpenTrial, onIntroChang
         return (
           <LeftPanel key={key} style={panelStyle(t, i, { drift: 90 })}>
             <div className="mb-3 sm:mb-5 text-xs font-mono uppercase tracking-[0.18em] text-neutral-500 dark:text-neutral-400">
-              About VSM 4.0
+              About <span className="normal-case">iVSM</span>
             </div>
             <h1 className="text-3xl sm:text-4xl lg:text-5xl xl:text-[4.25rem] font-extrabold tracking-[-0.035em] leading-[1.06] text-black dark:text-white">
               Three nodes. One value stream.
             </h1>
             <p className="mt-3 sm:mt-4 lg:mt-6 text-sm sm:text-base lg:text-lg text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-lg">
               Our logo is three connected nodes. They stand for what every value stream is made of, and for how
-              VSM 4.0 helps you improve it. Scroll to see both.
+              iVSM helps you improve it. Scroll to see both.
             </p>
           </LeftPanel>
         );
@@ -664,7 +685,7 @@ export const ScrollStory = ({ story = STORIES.landing, onOpenTrial, onIntroChang
                 Same three nodes. A second meaning.
               </h2>
               <p className="mt-3 sm:mt-4 text-sm sm:text-base lg:text-lg text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                People, process and data are what a value stream is made of. CSM, Improve and FSM are how VSM 4.0
+                People, process and data are what a value stream is made of. CSM, Improve and FSM are how iVSM
                 moves it forward.
               </p>
             </div>
@@ -686,7 +707,7 @@ export const ScrollStory = ({ story = STORIES.landing, onOpenTrial, onIntroChang
               </span>
             </h2>
             <p className="mt-3 sm:mt-4 lg:mt-6 text-sm sm:text-base lg:text-lg text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-lg">
-              Lean transformation specialists in global operational excellence. VSM 4.0 puts their value stream
+              Lean transformation specialists in global operational excellence. iVSM puts their value stream
               mapping practice into one digital platform for your team.
             </p>
             <a
@@ -710,17 +731,17 @@ export const ScrollStory = ({ story = STORIES.landing, onOpenTrial, onIntroChang
             style={{ visibility: e < 0.01 ? 'hidden' : 'visible', pointerEvents: e > 0.9 ? 'auto' : 'none' }}
           >
             <div
-              className="text-center mb-3 sm:mb-6 xl:mb-10"
+              className="text-center mb-3 sm:mb-6 xl:mb-10 short:!mb-4"
               style={{ opacity: gridHeader, transform: `translate3d(0, ${(1 - gridHeader) * 24}px, 0)` }}
             >
-              <h2 className="text-2xl sm:text-3xl xl:text-5xl font-extrabold tracking-[-0.035em] text-black dark:text-white">
+              <h2 className="text-2xl sm:text-3xl xl:text-5xl short:!text-3xl font-extrabold tracking-[-0.035em] text-black dark:text-white">
                 Everything in between.
               </h2>
-              <p className="mt-1.5 sm:mt-2.5 xl:mt-3 text-xs sm:text-base xl:text-lg text-neutral-600 dark:text-neutral-400">
+              <p className="mt-1.5 sm:mt-2.5 xl:mt-3 short:!mt-1 text-xs sm:text-base xl:text-lg short:!text-sm text-neutral-600 dark:text-neutral-400">
                 From the first walk on the floor to the future state, in one place.
               </p>
             </div>
-            <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4 xl:gap-5">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4 xl:gap-5 short:!gap-3">
               {STORY_FEATURES.map((f, j) => {
                 const Icon = ICONS[f.icon];
                 // A logo piece lands in this slot first (LogoScene), then the card grows out of it.
@@ -728,14 +749,14 @@ export const ScrollStory = ({ story = STORIES.landing, onOpenTrial, onIntroChang
                 return (
                   <div key={f.id} ref={(el) => (cardSlotsRef.current[j] = el)}>
                     <div
-                      className="h-full rounded-2xl sm:rounded-3xl bg-[#F9F9FB] dark:bg-[#151515] border border-neutral-200/80 dark:border-neutral-800/80 p-3 sm:p-5 xl:p-7 text-left shadow-sm"
+                      className="h-full rounded-2xl sm:rounded-3xl bg-[#F9F9FB] dark:bg-[#151515] border border-neutral-200/80 dark:border-neutral-800/80 p-3 sm:p-5 xl:p-7 short:!p-4 text-left shadow-sm"
                       style={{
                         opacity: c,
                         transform: `translate3d(0, ${(1 - c) * 14}px, 0) scale(${0.55 + 0.45 * c})`,
                         filter: c < 1 ? `blur(${(1 - c) * 6}px)` : undefined
                       }}
                     >
-                      <div className="flex items-center justify-between mb-2 sm:mb-4">
+                      <div className="flex items-center justify-between mb-2 sm:mb-4 short:!mb-2">
                         <span className="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-white dark:bg-[#1F1F1F] border border-neutral-200 dark:border-neutral-800 flex items-center justify-center">
                           <Icon className="w-3.5 h-3.5 sm:w-5 sm:h-5 text-black dark:text-white" />
                         </span>
@@ -743,8 +764,8 @@ export const ScrollStory = ({ story = STORIES.landing, onOpenTrial, onIntroChang
                           {f.tag}
                         </span>
                       </div>
-                      <h3 className="text-sm sm:text-lg xl:text-xl font-bold tracking-tight text-black dark:text-white leading-snug">{f.title}</h3>
-                      <p className="mt-1 sm:mt-1.5 text-[11px] sm:text-sm leading-snug sm:leading-relaxed text-neutral-600 dark:text-neutral-400">{f.body}</p>
+                      <h3 className="text-sm sm:text-lg xl:text-xl short:!text-base font-bold tracking-tight text-black dark:text-white leading-snug">{f.title}</h3>
+                      <p className="mt-1 sm:mt-1.5 text-[11px] sm:text-sm leading-snug sm:leading-relaxed short:!text-[13px] short:!leading-snug text-neutral-600 dark:text-neutral-400">{f.body}</p>
                     </div>
                   </div>
                 );
@@ -762,28 +783,43 @@ export const ScrollStory = ({ story = STORIES.landing, onOpenTrial, onIntroChang
       ref={sectionRef}
       className="relative bg-white dark:bg-[#0D0D0D]"
       style={{ height: `${Math.round(span * VH_PER_STEP)}vh` }}
-      aria-label={isLanding ? 'VSM 4.0 overview' : 'The story behind VSM 4.0'}
+      aria-label={isLanding ? 'iVSM overview' : 'The story behind iVSM'}
     >
       <div ref={stageRef} className="sticky overflow-hidden" style={{ top: NAV_HEIGHT, height: `calc(100vh - ${NAV_HEIGHT}px)` }}>
         {/* Soft backdrop glow behind the logo */}
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.035),transparent_60%)] dark:bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.05),transparent_60%)]" />
 
         {/* 3D logo */}
-        <Suspense fallback={null}>
-          <LogoScene
-            story={story}
-            timeRef={timeRef}
-            dark={theme === 'dark'}
-            active={active}
-            cardSlotsRef={cardSlotsRef}
-            flipApiRef={flipApiRef}
-            onFlipChange={setFlipped}
-          />
-        </Suspense>
+        {mounted && (
+          <Suspense
+            fallback={
+              story.intro ? (
+                <div className="absolute inset-0 flex flex-col items-center justify-center px-8 text-center pointer-events-none">
+                  <VsmMarkSvg className="w-36 h-36 text-black dark:text-white mb-6 opacity-80" />
+                  <p className="max-w-3xl text-3xl xl:text-5xl font-extrabold tracking-[-0.035em] leading-[1.08] text-black dark:text-white">
+                    {INTRO_SENTENCE}
+                  </p>
+                </div>
+              ) : null
+            }
+          >
+            <LogoScene
+              story={story}
+              timeRef={timeRef}
+              dark={theme === 'dark'}
+              active={active}
+              cardSlotsRef={cardSlotsRef}
+              flipApiRef={flipApiRef}
+              onFlipChange={setFlipped}
+            />
+          </Suspense>
+        )}
 
         {/* ---------- Text overlay ---------- */}
         <div className="pointer-events-none absolute inset-0 z-10">
-          {/* Intro: the old way flows into the logo, VSM 4.0 comes out the other side */}
+          {/* Accessible intro statement for screen readers (visual text is drawn inside WebGL) */}
+          {story.intro && <p className="sr-only">{INTRO_SENTENCE}</p>}
+          {/* Intro: the old way flows into the logo, iVSM comes out the other side */}
           {story.intro && <IntroFlow visible={1 - smooth((t + 0.85) / 0.35)} />}
           {story.map && <ScreenStage t={t} story={story} finding={finding} />}
           {steps.map(renderPanel)}
@@ -801,7 +837,7 @@ export const ScrollStory = ({ story = STORIES.landing, onOpenTrial, onIntroChang
                 visibility: openOn < 0.05 ? 'hidden' : 'visible',
                 pointerEvents: openOn > 0.5 && t < 0.5 ? 'auto' : 'none'
               }}
-              aria-label={flipped ? 'Flip the logo back to VSM 4.0' : 'Flip the logo to see who builds VSM 4.0'}
+              aria-label={flipped ? 'Flip the logo back to iVSM' : 'Flip the logo to see who builds iVSM'}
             >
               <span style={{ opacity: openOn * (1 - smooth(t / 0.4)) }} className="flex items-center gap-1.5">
                 <Rotate3d className="w-3.5 h-3.5" />
@@ -812,6 +848,7 @@ export const ScrollStory = ({ story = STORIES.landing, onOpenTrial, onIntroChang
 
           {/* Scroll cue */}
           <button
+            type="button"
             onClick={() => jumpTo(inIntro ? 0 : 1)}
             className="absolute bottom-3 lg:bottom-7 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 text-xs font-medium text-neutral-500 dark:text-neutral-400 cursor-pointer"
             style={{ opacity: 1 - smooth(t / 0.4), pointerEvents: t < 0.3 ? 'auto' : 'none' }}
@@ -837,6 +874,7 @@ export const ScrollStory = ({ story = STORIES.landing, onOpenTrial, onIntroChang
             return (
               <button
                 key={key}
+                type="button"
                 onClick={() => jumpTo(i)}
                 className="group relative flex items-center justify-center w-4 h-4 cursor-pointer"
                 aria-label={label}
