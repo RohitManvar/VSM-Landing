@@ -37,7 +37,7 @@ function buildNotFoundHtml(base) {
 // SEO for the production build: canonical URL, Open Graph / Twitter cards,
 // structured data (@graph), robots.txt, sitemap.xml, 404.html, and build-time
 // static HTML prerendering of <div id="root">.
-function seo(siteUrl) {
+function seo(siteUrl, verification = {}) {
   const base = resolveSiteBaseUrl(siteUrl);
   const abs = (p) => `${base}${p}`;
   const jsonLd = buildStructuredData(base);
@@ -53,6 +53,7 @@ function seo(siteUrl) {
         ['meta', { name: 'robots', content: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' }],
         ['meta', { property: 'og:type', content: 'website' }],
         ['meta', { property: 'og:locale', content: 'en_US' }],
+        ['meta', { property: 'og:locale:alternate', content: 'en_IN' }],
         ['meta', { property: 'og:site_name', content: 'iVSM' }],
         ['meta', { property: 'og:title', content: SEO_CONFIG.title }],
         ['meta', { property: 'og:description', content: SEO_CONFIG.description }],
@@ -68,6 +69,9 @@ function seo(siteUrl) {
         ['meta', { name: 'twitter:image', content: abs(SEO_CONFIG.ogImagePath) }],
         ['meta', { name: 'twitter:image:alt', content: SEO_CONFIG.ogImageAlt }],
         ['link', { rel: 'canonical', href: `${base}/` }],
+        // Search-engine ownership checks: only emitted when the code is set.
+        ...(verification.google ? [['meta', { name: 'google-site-verification', content: verification.google }]] : []),
+        ...(verification.bing ? [['meta', { name: 'msvalidate.01', content: verification.bing }]] : []),
       ];
       return [
         ...tags.map(([tag, attrs]) => ({ tag, attrs, injectTo: 'head' })),
@@ -123,12 +127,19 @@ function seo(siteUrl) {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
   return {
-    plugins: [react(), seo(env.VITE_SITE_URL)],
+    plugins: [react(), seo(env.VITE_SITE_URL, {
+        google: env.VITE_GOOGLE_SITE_VERIFICATION?.trim(),
+        bing: env.VITE_BING_SITE_VERIFICATION?.trim(),
+      })],
     build: {
       chunkSizeWarningLimit: 750,
       rollupOptions: {
         output: {
           manualChunks(id) {
+            // Keep Vite's tiny preload helper in the entry graph: if Rollup
+            // hoists it into the r3f chunk, the entry statically imports r3f
+            // and every page load preloads ~850 KB of Three.js.
+            if (id.includes('vite/preload-helper')) return 'react-vendor';
             if (id.includes('node_modules/three/')) return 'three';
             if (id.includes('node_modules/@react-three/')) return 'r3f';
             if (id.includes('node_modules/react/') || id.includes('node_modules/react-dom/')) return 'react-vendor';

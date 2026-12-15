@@ -45,8 +45,8 @@ export const AboutMobile = ({ onOpenTrial }) => (
       <img src="/assets/faber-logo.png" alt="Faber Infinite" className="h-12 w-auto" />
       <h2 className="mt-6 text-3xl font-extrabold tracking-[-0.035em] leading-[1.1] text-black dark:text-white">
         {/* Always three lines: From the shop / floors of / Faber Infinite. */}
-        <span className="block">From the shop</span>
-        <span className="block">floors of</span>
+        <span className="block">From the shop</span>{" "}
+        <span className="block">floors of</span>{" "}
         <span className="block whitespace-nowrap">
           <span className="text-[#D94438]">Faber</span>{' '}
           <span className="text-[#374F72] dark:text-[#8EA8D6]">Infinite.</span>

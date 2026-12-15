@@ -29,17 +29,31 @@ export function buildStructuredData(baseUrl) {
   const softwareId = `${base}/#software`;
   const faqId = `${base}/#faq`;
 
-  const offers = PRICING_CONFIG.plans
-    .filter((p) => !p.isCustom && typeof p.pricing?.USD?.monthly === 'number')
-    .map((p) => ({
-      '@type': 'Offer',
-      name: p.name,
-      price: String(p.pricing.USD.monthly),
-      priceCurrency: 'USD',
-      availability: 'https://schema.org/OnlineOnly',
-      url: `${base}/#pricing`,
-      category: p.pricing.USD.monthly === 0 ? 'free trial' : 'subscription',
-    }));
+  // One Offer per plan per currency (INR first: India is the primary market).
+  const offers = ['INR', 'USD'].flatMap((currency) =>
+    PRICING_CONFIG.plans
+      .filter((p) => !p.isCustom && typeof p.pricing?.[currency]?.monthly === 'number')
+      .map((p) => {
+        const monthly = p.pricing[currency].monthly;
+        return {
+          '@type': 'Offer',
+          name: p.name,
+          price: String(monthly),
+          priceCurrency: currency,
+          ...(monthly > 0 && {
+            priceSpecification: {
+              '@type': 'UnitPriceSpecification',
+              price: String(monthly),
+              priceCurrency: currency,
+              referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitCode: 'MON' },
+            },
+          }),
+          availability: 'https://schema.org/OnlineOnly',
+          url: `${base}/#pricing`,
+          category: monthly === 0 ? 'free trial' : 'subscription',
+        };
+      })
+  );
 
   return {
     '@context': 'https://schema.org',

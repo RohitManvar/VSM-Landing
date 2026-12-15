@@ -635,8 +635,8 @@ export const ScrollStory = ({ story = STORIES.landing, onOpenTrial, onIntroChang
               <div style={swap(flipped)} aria-hidden={!flipped}>
                 <h2 className="text-3xl sm:text-4xl lg:text-5xl xl:text-[4.25rem] font-extrabold tracking-[-0.035em] leading-[1.06] text-black dark:text-white">
                   {/* Always three lines: From the shop / floors of / Faber Infinite. */}
-                  <span className="block">From the shop</span>
-                  <span className="block">floors of</span>
+                  <span className="block">From the shop</span>{" "}
+                  <span className="block">floors of</span>{" "}
                   <span className="block whitespace-nowrap">
                     <span className="text-[#D94438]">Faber</span>{' '}
                     <span className="text-[#374F72] dark:text-[#8EA8D6]">Infinite.</span>
@@ -699,8 +699,8 @@ export const ScrollStory = ({ story = STORIES.landing, onOpenTrial, onIntroChang
             </div>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl xl:text-[4.25rem] font-extrabold tracking-[-0.035em] leading-[1.06] text-black dark:text-white">
               {/* Always three lines: From the shop / floors of / Faber Infinite. */}
-              <span className="block">From the shop</span>
-              <span className="block">floors of</span>
+              <span className="block">From the shop</span>{" "}
+              <span className="block">floors of</span>{" "}
               <span className="block whitespace-nowrap">
                 <span className="text-[#D94438]">Faber</span>{' '}
                 <span className="text-[#374F72] dark:text-[#8EA8D6]">Infinite.</span>

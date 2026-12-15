@@ -419,8 +419,8 @@ export const MobileStory = ({ onOpenTrial, ssr = false }) => {
                 </div>
                 <div style={swap(flipped)} aria-hidden={!flipped}>
                   <h2 className="text-[2.15rem] sm:text-5xl font-extrabold tracking-[-0.035em] leading-[1.08] text-black dark:text-white">
-                    <span className="block">From the shop</span>
-                    <span className="block">floors of</span>
+                    <span className="block">From the shop</span>{" "}
+                    <span className="block">floors of</span>{" "}
                     <span className="block whitespace-nowrap">
                       <span className="text-[#D94438]">Faber</span>{' '}
                       <span className="text-[#374F72] dark:text-[#8EA8D6]">Infinite.</span>
