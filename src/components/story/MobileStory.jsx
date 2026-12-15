@@ -411,7 +411,7 @@ export const MobileStory = ({ onOpenTrial, ssr = false }) => {
               <div className="grid">
                 <div style={swap(!flipped)} aria-hidden={flipped}>
                   <h1 className="text-[2.15rem] sm:text-5xl font-extrabold tracking-[-0.035em] leading-[1.08] text-black dark:text-white">
-                    Value Stream Mapping Software for Manufacturing
+                    Value Stream Mapping Platform for Manufacturing
                   </h1>
                   <p className="mt-4 sm:mt-5 text-base sm:text-lg text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-xl mx-auto md:mx-0">
                     AI-enabled VSM software to build current and future state value stream maps, find bottlenecks, and prioritize improvements.
@@ -428,7 +428,7 @@ export const MobileStory = ({ onOpenTrial, ssr = false }) => {
                   </h2>
                   <p className="mt-4 sm:mt-5 text-base sm:text-lg text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-xl mx-auto md:mx-0">
                     Lean transformation specialists in global operational excellence. iVSM puts their value stream
-                    mapping practice into one digital platform for your team.
+                    mapping practice into one value stream mapping platform for your team.
                   </p>
                   <a
                     href={COMPANY_URL}

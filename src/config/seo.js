@@ -2,9 +2,9 @@ import { PRICING_CONFIG } from './pricing.js';
 import { VSM_FAQS } from './faq.js';
 
 export const SEO_CONFIG = {
-  title: 'Value Stream Mapping Software | AI-Enabled iVSM',
+  title: 'AI Value Stream Mapping Platform & Software | iVSM',
   description:
-    'AI-enabled VSM software for manufacturing. Build current and future state value stream maps, find bottlenecks, and plan improvements with iVSM.',
+    'iVSM is an AI-enabled value stream mapping platform for manufacturing. Build current and future state maps, find bottlenecks, and plan improvements.',
   productionSiteUrl: 'https://vsm.faberinfinite.com',
   companyName: 'Faber Infinite',
   companyUrl: 'https://faberinfinite.com',
@@ -80,7 +80,7 @@ export function buildStructuredData(baseUrl) {
         '@type': 'WebSite',
         '@id': websiteId,
         name: 'iVSM',
-        alternateName: 'iVSM Value Stream Mapping Software',
+        alternateName: ['iVSM Value Stream Mapping Platform', 'iVSM Value Stream Mapping Software'],
         url: homeUrl,
         inLanguage: 'en-US',
         publisher: { '@id': orgId },
@@ -105,9 +105,10 @@ export function buildStructuredData(baseUrl) {
         '@type': 'SoftwareApplication',
         '@id': softwareId,
         name: 'iVSM',
+        alternateName: 'iVSM Value Stream Mapping Platform',
         softwareVersion: '4.0',
         applicationCategory: 'BusinessApplication',
-        applicationSubCategory: 'Value Stream Mapping Software',
+        applicationSubCategory: 'Value Stream Mapping Platform',
         operatingSystem: 'Web browser',
         url: homeUrl,
         description: SEO_CONFIG.description,

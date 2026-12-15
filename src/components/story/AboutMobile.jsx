@@ -54,7 +54,7 @@ export const AboutMobile = ({ onOpenTrial }) => (
       </h2>
       <p className="mt-4 text-base leading-relaxed text-neutral-600 dark:text-neutral-400">
         Lean transformation specialists in global operational excellence. iVSM puts their value stream mapping
-        practice into one digital platform for your team.
+        practice into one value stream mapping platform for your team.
       </p>
       <a
         href={COMPANY_URL}

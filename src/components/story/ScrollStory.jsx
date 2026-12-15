@@ -626,7 +626,7 @@ export const ScrollStory = ({ story = STORIES.landing, onOpenTrial, onIntroChang
             <div className="grid">
               <div style={swap(!flipped)} aria-hidden={flipped}>
                 <h1 className="text-3xl sm:text-4xl lg:text-5xl xl:text-[4.25rem] font-extrabold tracking-[-0.035em] leading-[1.06] text-black dark:text-white">
-                  Value Stream Mapping Software for Manufacturing
+                  Value Stream Mapping Platform for Manufacturing
                 </h1>
                 <p className="mt-3 sm:mt-4 lg:mt-6 text-sm sm:text-base lg:text-lg text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-lg">
                   AI-enabled VSM software to build current and future state value stream maps, find bottlenecks, and prioritize improvements.
@@ -644,7 +644,7 @@ export const ScrollStory = ({ story = STORIES.landing, onOpenTrial, onIntroChang
                 </h2>
                 <p className="mt-3 sm:mt-4 lg:mt-6 text-sm sm:text-base lg:text-lg text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-lg">
                   Lean transformation specialists in global operational excellence. iVSM puts their value stream
-                  mapping practice into one digital platform for your team.
+                  mapping practice into one value stream mapping platform for your team.
                 </p>
                 <a
                   href={COMPANY_URL}
@@ -708,7 +708,7 @@ export const ScrollStory = ({ story = STORIES.landing, onOpenTrial, onIntroChang
             </h2>
             <p className="mt-3 sm:mt-4 lg:mt-6 text-sm sm:text-base lg:text-lg text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-lg">
               Lean transformation specialists in global operational excellence. iVSM puts their value stream
-              mapping practice into one digital platform for your team.
+              mapping practice into one value stream mapping platform for your team.
             </p>
             <a
               href={COMPANY_URL}
