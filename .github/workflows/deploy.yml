@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  SITE_URL: https://vsm.faberinfinite.com
+  SITE_URL: https://ivsm.faberinfinite.com
 
 jobs:
   # 1. BUILD — the site builds and the Docker image builds
@@ -30,7 +30,7 @@ jobs:
       - name: Build site
         env:
           VITE_SITE_URL: ${{ env.SITE_URL }}
-          VITE_APP_URL: https://app.vsm.faberinfinite.com
+          VITE_APP_URL: https://app.ivsm.faberinfinite.com
         run: |
           npm ci
           npm run build
@@ -45,7 +45,7 @@ jobs:
     needs: build
     if: github.ref == 'refs/heads/production' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     steps:
-      - name: Deploy vsm.faberinfinite.com
+      - name: Deploy ivsm.faberinfinite.com
         uses: nick-fields/retry@v3
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}

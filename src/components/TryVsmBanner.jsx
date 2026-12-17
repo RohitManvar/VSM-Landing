@@ -19,6 +19,9 @@ export const TryVsmBanner = ({ onOpenTrial }) => {
               <h2 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-[-0.03em] text-black dark:text-white">
                 Try iVSM today
               </h2>
+              <p className="mt-2 text-sm sm:text-[15px] text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                Start your 7-day free trial of iVSM — AI-enabled value stream mapping software by Faber Infinite.
+              </p>
             </div>
 
             {/* Right Action Button (Black pill in Light mode, White in Dark mode) */}

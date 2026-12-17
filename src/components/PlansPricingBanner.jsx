@@ -19,7 +19,7 @@ export const PlansPricingBanner = ({ onOpenTrial }) => {
                 Plans and pricing
               </h2>
               <p className="text-sm sm:text-[15px] text-neutral-600 dark:text-neutral-400 leading-relaxed font-normal">
-                iVSM has plans for individual engineers, Lean teams and multi-plant enterprises — start with a free trial.
+                iVSM value stream mapping software has plans for individual engineers, Lean teams and multi-plant enterprises — start with a free trial.
               </p>
             </div>
 

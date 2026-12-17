@@ -160,7 +160,7 @@ export const MadeForSection = () => {
               Made for the people who improve flow.
             </h2>
             <p className="mt-4 text-base sm:text-lg text-neutral-600 dark:text-neutral-400 leading-relaxed">
-              Whether you map one line or run Lean across plants, iVSM fits the way your team already works.
+              Built by Faber Infinite&apos;s operational excellence specialists, iVSM value stream mapping software fits the way industrial engineers, plant managers, and Lean consultants already work.
             </p>
           </div>
         </ScrollReveal>

@@ -150,7 +150,7 @@ function SectionHeader() {
           Why map your value stream?
         </h2>
         <p className="mt-4 text-base sm:text-lg text-neutral-600 dark:text-neutral-400 leading-relaxed font-normal max-w-2xl mx-auto">
-          Value Stream Mapping is the Lean method for seeing how work really flows, where time is lost, and what to improve first.
+          Value Stream Mapping (VSM) is the foundational Lean manufacturing method for mapping material and information flow from supplier to customer, exposing hidden waste, and cutting lead time. Built on Faber Infinite&apos;s Lean transformation practice, iVSM turns manual workshops into live value stream mapping software.
         </p>
       </div>
     </ScrollReveal>
@@ -306,7 +306,7 @@ export const WhyVsmSection = ({ onOpenTrial }) => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal direction="up" delay={100} duration={600}>
           <div className="mt-14 sm:mt-20 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 text-center">
-            <p className="text-base sm:text-lg font-medium text-black dark:text-white">iVSM makes it fast to do.</p>
+            <p className="text-base sm:text-lg font-medium text-black dark:text-white">iVSM value stream mapping software by Faber Infinite makes it fast to do.</p>
             <button
               onClick={() => onOpenTrial?.()}
               className="group inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-semibold bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 transition-all cursor-pointer active:scale-98"
@@ -314,6 +314,12 @@ export const WhyVsmSection = ({ onOpenTrial }) => {
               Map your value stream
               <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
             </button>
+            <a
+              href="/value-stream-mapping-guide/"
+              className="text-sm font-medium text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white transition-colors underline underline-offset-4"
+            >
+              Read the VSM guide
+            </a>
           </div>
         </ScrollReveal>
       </div>

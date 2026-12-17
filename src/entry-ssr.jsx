@@ -4,13 +4,13 @@ import App from './App.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
 
 /**
- * Renders the landing page to static HTML at build time so search crawlers,
+ * Renders any canonical route to static HTML at build time so search crawlers,
  * AI bots, and initial paints receive complete semantic content before JS loads.
  */
-export function render() {
+export function render(path = '/') {
   return renderToString(
     <ThemeProvider>
-      <App ssr />
+      <App ssr ssrPath={path} />
     </ThemeProvider>
   );
 }

@@ -4,20 +4,32 @@
  */
 export const VSM_FAQS = [
   {
-    q: 'What is VSM?',
-    a: 'VSM stands for Value Stream Mapping. It is a Lean method for drawing every step a product goes through, from supplier to customer, on one page, along with the information that controls those steps. The map shows cycle times, inventory and waiting time, so you can see which steps add value and which are waste. You start with a Current State Map of how things work today, then design a Future State Map of how they should work.'
+    q: 'What is Value Stream Mapping (VSM)?',
+    a: 'Value Stream Mapping (VSM) is a foundational Lean manufacturing method for drawing every step a product goes through, from supplier to customer, on one page along with the material and information flows that control those steps. The map highlights cycle times, work-in-progress (WIP) inventory, and waiting time so teams can separate value-adding steps from waste. You begin with a Current State Map (CSM) of how things work today, then design a Future State Map (FSM) of how the line should flow.'
   },
   {
-    q: 'Why use VSM?',
-    a: 'Because most lead time is usually waiting, not work, and that is hard to see when you look at one machine or department at a time. VSM exposes hidden waste, shows your real lead time and finds the bottleneck that limits output. It also gives management, engineers and the shop floor one shared picture, so you improve what matters first and can work towards less inventory and faster delivery.'
+    q: 'Why use Value Stream Mapping in manufacturing?',
+    a: 'Because most manufacturing lead time is waiting time rather than processing time, and that is hard to see when you examine one machine or department in isolation. Value Stream Mapping exposes hidden waste, calculates real production lead time, and pinpoints the bottleneck limiting output. It also gives plant leaders, engineers, and shop-floor teams one shared picture so you fix what matters first to reduce inventory and speed up customer delivery.'
   },
   {
     q: 'What is Value Stream Mapping (VSM) software?',
-    a: 'Value Stream Mapping software replaces manual whiteboards, sticky notes, spreadsheets, and generic diagram tools with a dedicated digital canvas for Lean manufacturing. In iVSM, you enter your process steps, inventory buffers, and customer demand once to automatically generate a Current State Map (CSM), analyze bottlenecks with Smart Improve, and design a Future State Map (FSM) with calculated lead times.'
+    a: 'Value Stream Mapping software replaces manual whiteboards, sticky notes, spreadsheets, and generic diagram tools with a dedicated digital canvas for Lean manufacturing. Built by Faber Infinite, iVSM lets you enter process steps, inventory buffers, and customer demand once to automatically generate a Current State Map (CSM), analyze bottlenecks with Smart Improve AI, and design a Future State Map (FSM) with live lead-time calculations.'
   },
   {
     q: 'What is a value stream mapping platform?',
-    a: 'A value stream mapping platform is web-based software where your whole team builds, analyzes, and improves value stream maps in one place, instead of on paper or in separate diagram files. iVSM is a value stream mapping platform for manufacturing: it draws current and future state maps from your process data, calculates takt time, lead time, and other Lean KPIs, flags bottlenecks with AI, and keeps every map in one place with role-based access for your organization.',
+    a: 'A value stream mapping platform is web-based software where your whole team builds, analyzes, and improves value stream maps in one place, instead of on paper or in separate diagram files. iVSM by Faber Infinite is a value stream mapping platform for manufacturing: it draws current and future state maps from your process data, calculates takt time, lead time, and other Lean KPIs, flags bottlenecks with AI, and keeps every map in one workspace with role-based access.'
+  },
+  {
+    q: 'Who built iVSM? How is it connected to Faber Infinite?',
+    a: 'iVSM is developed by Faber Infinite, a global operational excellence and Lean management consulting organization. Drawing on years of shop-floor Value Stream Mapping and Value Stream Mapping 4.0 transformation engagements across manufacturing plants, Faber Infinite created iVSM as a dedicated digital value stream mapping software platform for industrial engineers, plant leaders, and Lean consultants.'
+  },
+  {
+    q: 'Why use dedicated Value Stream Mapping software instead of Excel, Visio, or whiteboards?',
+    a: 'Whiteboards and sticky notes go stale after a Kaizen workshop, while generic diagram tools and Excel templates require manual box drawing and hand-updated formulas whenever cycle times or customer demand change. Dedicated value stream mapping software like iVSM draws standard Lean symbols automatically from process data, recalculates Takt Time, WIP days, Lead Time, and Process Cycle Efficiency (PCE) live, and ranks bottlenecks with AI.'
+  },
+  {
+    q: 'How do you create a Value Stream Map in iVSM?',
+    a: 'Creating a value stream map in iVSM follows four steps: (1) configure customer demand and operating shifts, then enter process steps or import them from Excel, (2) inspect the auto-drawn Current State Map (CSM) with live Takt Time, WIP, and Total Lead Time calculations, (3) run Smart Improve to rank bottlenecks, breakdown losses, and changeover constraints against takt, and (4) apply findings in one click to build your Future State Map (FSM) with FIFO lanes, supermarkets, and Kaizen bursts before exporting to PDF, SVG, or Excel.'
   },
   {
     q: 'Which Lean manufacturing KPIs does iVSM calculate automatically?',

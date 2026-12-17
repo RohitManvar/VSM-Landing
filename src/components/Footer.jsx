@@ -1,12 +1,14 @@
 import { COMPANY_URL, APP_LOGIN_URL } from '../config/app';
+import { SUBPAGES } from '../config/pages';
 import React from 'react';
-import { Globe, ArrowUpRight } from 'lucide-react';
+import { Globe } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { VsmLogo } from './VsmLogo';
 import { POLICIES, policyHref } from '../config/legal';
 
-export const Footer = ({ onOpenTrial, onOpenDemo }) => {
+export const Footer = ({ onOpenTrial, onOpenDemo, isHome = true }) => {
   const { theme } = useTheme();
+  const homeHash = (id) => (isHome ? `#${id}` : `/#${id}`);
 
   const goToProductStep = (stepId) => (e) => {
     const onHomePage =
@@ -32,7 +34,7 @@ export const Footer = ({ onOpenTrial, onOpenDemo }) => {
               <VsmLogo size="lg" showText={true} />
             </a>
             <p className="text-xs text-neutral-500 max-w-xs leading-relaxed font-sans">
-              From Current State to Future State. Smarter Value Stream Mapping for modern manufacturing teams.
+              Value Stream Mapping software by Faber Infinite. Go from Current State Map to Future State Map with automated Lean KPIs and AI insights.
             </p>
           </div>
 
@@ -45,11 +47,11 @@ export const Footer = ({ onOpenTrial, onOpenDemo }) => {
                 Product
               </span>
               <ul className="text-[13px] lg:space-y-2 [&_a]:inline-block [&_a]:py-1.5 lg:[&_a]:py-0 [&_button]:py-1.5 lg:[&_button]:py-0 [&_button]:text-left">
-                <li><a href="#csm" onClick={goToProductStep('csm')} className="hover:text-black dark:hover:text-white transition-colors">Current State Map</a></li>
-                <li><a href="#smart-improve" onClick={goToProductStep('smart-improve')} className="hover:text-black dark:hover:text-white transition-colors">Smart Improve (FSPlanner)</a></li>
-                <li><a href="#fsm" onClick={goToProductStep('fsm')} className="hover:text-black dark:hover:text-white transition-colors">Future State Map</a></li>
-                <li><a href="#features" onClick={goToProductStep('features')} className="hover:text-black dark:hover:text-white transition-colors">Features</a></li>
-                <li><a href="#pricing" className="hover:text-black dark:hover:text-white transition-colors">Pricing</a></li>
+                <li><a href={homeHash('csm')} onClick={goToProductStep('csm')} className="hover:text-black dark:hover:text-white transition-colors">Current State Map</a></li>
+                <li><a href={homeHash('smart-improve')} onClick={goToProductStep('smart-improve')} className="hover:text-black dark:hover:text-white transition-colors">Smart Improve (FSPlanner)</a></li>
+                <li><a href={homeHash('fsm')} onClick={goToProductStep('fsm')} className="hover:text-black dark:hover:text-white transition-colors">Future State Map</a></li>
+                <li><a href={homeHash('features')} onClick={goToProductStep('features')} className="hover:text-black dark:hover:text-white transition-colors">Features</a></li>
+                <li><a href={homeHash('pricing')} className="hover:text-black dark:hover:text-white transition-colors">Pricing</a></li>
               </ul>
             </div>
 
@@ -59,11 +61,11 @@ export const Footer = ({ onOpenTrial, onOpenDemo }) => {
                 Resources
               </span>
               <ul className="text-[13px] lg:space-y-2 [&_a]:inline-block [&_a]:py-1.5 lg:[&_a]:py-0 [&_button]:py-1.5 lg:[&_button]:py-0 [&_button]:text-left">
-                <li><a href="#csm" onClick={goToProductStep('csm')} className="hover:text-black dark:hover:text-white transition-colors">VSM Workflow</a></li>
-                <li><a href="#why-vsm" className="hover:text-black dark:hover:text-white transition-colors">Why Value Stream Mapping</a></li>
-                <li><a href="#faq" className="hover:text-black dark:hover:text-white transition-colors">Lean Practitioner FAQ</a></li>
-                <li><a href="#security" className="hover:text-black dark:hover:text-white transition-colors">Security &amp; Trust</a></li>
-                <li><a href="#who-its-for" className="hover:text-black dark:hover:text-white transition-colors">Who It&apos;s For</a></li>
+                {SUBPAGES.map((sp) => (
+                  <li key={sp.path}><a href={sp.path} className="hover:text-black dark:hover:text-white transition-colors">{sp.navLabel}</a></li>
+                ))}
+                <li><a href={homeHash('why-vsm')} className="hover:text-black dark:hover:text-white transition-colors">Why Value Stream Mapping</a></li>
+                <li><a href={homeHash('faq')} className="hover:text-black dark:hover:text-white transition-colors">Lean Practitioner FAQ</a></li>
               </ul>
             </div>
 
@@ -89,7 +91,7 @@ export const Footer = ({ onOpenTrial, onOpenDemo }) => {
                 {POLICIES.map((p) => (
                   <li key={p.slug}><a href={policyHref(p.slug)} className="hover:text-black dark:hover:text-white transition-colors">{p.title}</a></li>
                 ))}
-                <li><a href="#security" className="hover:text-black dark:hover:text-white transition-colors">Security Governance</a></li>
+                <li><a href={homeHash('security')} className="hover:text-black dark:hover:text-white transition-colors">Security Governance</a></li>
               </ul>
             </div>
 

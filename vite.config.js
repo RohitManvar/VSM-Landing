@@ -2,9 +2,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createServer, defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
-import { SEO_CONFIG, buildStructuredData, resolveSiteBaseUrl } from './src/config/seo.js';
+import { PAGES } from './src/config/pages.js';
+import { buildLlmsTxt, buildSeoHeadTags, escapeHtmlAttr, resolveSiteBaseUrl } from './src/config/seo.js';
 
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const SEO_BLOCK_RE = /<!-- seo:start -->[\s\S]*?<!-- seo:end -->/;
 
 function buildNotFoundHtml(base) {
   return `<!doctype html>
@@ -27,20 +28,18 @@ function buildNotFoundHtml(base) {
     <main>
       <h1>Page not found</h1>
       <p>The page you requested does not exist on iVSM.</p>
-      <a class="btn" href="${esc(base)}/">Back to iVSM home</a>
+      <a class="btn" href="${escapeHtmlAttr(base)}/">Back to iVSM home</a>
     </main>
   </body>
 </html>
 `;
 }
 
-// SEO for the production build: canonical URL, Open Graph / Twitter cards,
-// structured data (@graph), robots.txt, sitemap.xml, 404.html, and build-time
-// static HTML prerendering of <div id="root">.
+// SEO for the production build: per-route canonical URL, Open Graph / Twitter cards,
+// structured data (@graph), robots.txt, multi-route sitemap.xml, llms.txt, 404.html,
+// and build-time static HTML prerendering of every route in PAGES.
 function seo(siteUrl, verification = {}) {
   const base = resolveSiteBaseUrl(siteUrl);
-  const abs = (p) => `${base}${p}`;
-  const jsonLd = buildStructuredData(base);
   let resolvedConfig = null;
 
   return {
@@ -48,60 +47,38 @@ function seo(siteUrl, verification = {}) {
     configResolved(config) {
       resolvedConfig = config;
     },
-    transformIndexHtml() {
-      const tags = [
-        ['meta', { name: 'robots', content: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' }],
-        ['meta', { property: 'og:type', content: 'website' }],
-        ['meta', { property: 'og:locale', content: 'en_US' }],
-        ['meta', { property: 'og:locale:alternate', content: 'en_IN' }],
-        ['meta', { property: 'og:site_name', content: 'iVSM' }],
-        ['meta', { property: 'og:title', content: SEO_CONFIG.title }],
-        ['meta', { property: 'og:description', content: SEO_CONFIG.description }],
-        ['meta', { property: 'og:url', content: `${base}/` }],
-        ['meta', { property: 'og:image', content: abs(SEO_CONFIG.ogImagePath) }],
-        ['meta', { property: 'og:image:type', content: 'image/png' }],
-        ['meta', { property: 'og:image:width', content: '1200' }],
-        ['meta', { property: 'og:image:height', content: '630' }],
-        ['meta', { property: 'og:image:alt', content: SEO_CONFIG.ogImageAlt }],
-        ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
-        ['meta', { name: 'twitter:title', content: SEO_CONFIG.title }],
-        ['meta', { name: 'twitter:description', content: SEO_CONFIG.description }],
-        ['meta', { name: 'twitter:image', content: abs(SEO_CONFIG.ogImagePath) }],
-        ['meta', { name: 'twitter:image:alt', content: SEO_CONFIG.ogImageAlt }],
-        ['link', { rel: 'canonical', href: `${base}/` }],
-        // Search-engine ownership checks: only emitted when the code is set.
-        ...(verification.google ? [['meta', { name: 'google-site-verification', content: verification.google }]] : []),
-        ...(verification.bing ? [['meta', { name: 'msvalidate.01', content: verification.bing }]] : []),
-      ];
-      return [
-        ...tags.map(([tag, attrs]) => ({ tag, attrs, injectTo: 'head' })),
-        {
-          tag: 'script',
-          attrs: { type: 'application/ld+json' },
-          children: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
-          injectTo: 'head',
-        },
-      ];
+    transformIndexHtml(html) {
+      const seoBlock = buildSeoHeadTags('/', base, verification);
+      if (SEO_BLOCK_RE.test(html)) {
+        return html.replace(SEO_BLOCK_RE, seoBlock);
+      }
+      return html.replace('</head>', `  ${seoBlock}\n  </head>`);
     },
     generateBundle() {
       const robots = ['User-agent: *', 'Allow: /', '', `Sitemap: ${base}/sitemap.xml`, ''];
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robots.join('\n') });
-      // Policy pages are hash routes (#/terms) on the same document, so the
-      // home page is the only canonical URL to list.
+
       const today = new Date().toISOString().slice(0, 10);
+      const urls = PAGES.map(
+        (p) =>
+          `  <url><loc>${escapeHtmlAttr(base + p.path)}</loc><lastmod>${today}</lastmod><changefreq>${p.changefreq}</changefreq><priority>${p.priority}</priority></url>`
+      ).join('\n');
       const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>${esc(base)}/</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
+${urls}
 </urlset>
 `;
       this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap });
+      this.emitFile({ type: 'asset', fileName: 'llms.txt', source: buildLlmsTxt(base) });
       this.emitFile({ type: 'asset', fileName: '404.html', source: buildNotFoundHtml(base) });
     },
     async closeBundle() {
       if (!resolvedConfig || resolvedConfig.command !== 'build' || resolvedConfig.build?.ssr) return;
-      const htmlPath = path.resolve(resolvedConfig.root, resolvedConfig.build.outDir, 'index.html');
+      const outDir = path.resolve(resolvedConfig.root, resolvedConfig.build.outDir);
+      const htmlPath = path.resolve(outDir, 'index.html');
       if (!fs.existsSync(htmlPath)) return;
 
+      const templateHtml = fs.readFileSync(htmlPath, 'utf8');
       const ssrServer = await createServer({
         root: resolvedConfig.root,
         mode: resolvedConfig.mode,
@@ -111,10 +88,20 @@ function seo(siteUrl, verification = {}) {
       });
       try {
         const { render } = await ssrServer.ssrLoadModule('/src/entry-ssr.jsx');
-        const appHtml = render();
-        const html = fs.readFileSync(htmlPath, 'utf8');
-        if (html.includes('<div id="root"></div>')) {
-          fs.writeFileSync(htmlPath, html.replace('<div id="root"></div>', `<div id="root">${appHtml}</div>`), 'utf8');
+        for (const page of PAGES) {
+          const appHtml = render(page.path);
+          let routeHtml = templateHtml;
+          const seoBlock = buildSeoHeadTags(page.path, base, verification);
+          if (SEO_BLOCK_RE.test(routeHtml)) {
+            routeHtml = routeHtml.replace(SEO_BLOCK_RE, seoBlock);
+          }
+          if (routeHtml.includes('<div id="root"></div>')) {
+            routeHtml = routeHtml.replace('<div id="root"></div>', `<div id="root">${appHtml}</div>`);
+          }
+          const targetFile =
+            page.path === '/' ? htmlPath : path.resolve(outDir, page.slug, 'index.html');
+          fs.mkdirSync(path.dirname(targetFile), { recursive: true });
+          fs.writeFileSync(targetFile, routeHtml, 'utf8');
         }
       } finally {
         await ssrServer.close();
@@ -127,10 +114,13 @@ function seo(siteUrl, verification = {}) {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
   return {
-    plugins: [react(), seo(env.VITE_SITE_URL, {
+    plugins: [
+      react(),
+      seo(env.VITE_SITE_URL, {
         google: env.VITE_GOOGLE_SITE_VERIFICATION?.trim(),
         bing: env.VITE_BING_SITE_VERIFICATION?.trim(),
-      })],
+      }),
+    ],
     build: {
       chunkSizeWarningLimit: 750,
       rollupOptions: {

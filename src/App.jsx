@@ -12,8 +12,22 @@ import { MobileStory } from './components/story/MobileStory';
 import { STORIES } from './components/story/storyContent';
 import { LeadModal } from './components/LeadModal';
 import { LegalPage } from './components/LegalPage';
+import { VsmSoftwarePage } from './components/pages/VsmSoftwarePage';
+import { VsmGuidePage } from './components/pages/VsmGuidePage';
+import { CsmVsFsmPage } from './components/pages/CsmVsFsmPage';
+import { TaktCalculatorPage } from './components/pages/TaktCalculatorPage';
+import { FaberVsmPage } from './components/pages/FaberVsmPage';
 import { goToSignup, goToPlanCheckout } from './config/app';
 import { findPolicy } from './config/legal';
+import { findPageByPath } from './config/pages';
+
+const SUBPAGE_COMPONENTS = {
+  '/value-stream-mapping-software/': VsmSoftwarePage,
+  '/value-stream-mapping-guide/': VsmGuidePage,
+  '/current-state-vs-future-state-map/': CsmVsFsmPage,
+  '/takt-time-calculator/': TaktCalculatorPage,
+  '/faber-infinite-value-stream-mapping/': FaberVsmPage,
+};
 
 // Policy pages live at hash routes like #/terms so they work on any static host
 // without server rewrites. Plain anchors (#pricing) still mean "home page, scroll here".
@@ -41,9 +55,14 @@ function useMobileLayout() {
   return mobile;
 }
 
-export function App({ ssr = false }) {
+export function App({ ssr = false, ssrPath = '/' }) {
   const hash = useHash();
   const mobileLayout = useMobileLayout();
+  const currentPath = ssr ? ssrPath : (typeof window !== 'undefined' ? window.location.pathname : '/');
+  const activePage = findPageByPath(currentPath);
+  const SubpageComponent = activePage ? SUBPAGE_COMPONENTS[activePage.path] : null;
+  const isHome = !SubpageComponent;
+
   const policy = hash.startsWith('#/') ? findPolicy(hash.slice(2)) : null;
   // The About page (brand story) lives at a hash route, like the policy pages. It is hidden
   // for now: no links point to it and #/about shows the home page. Flip this to bring it back.
@@ -76,6 +95,7 @@ export function App({ ssr = false }) {
     });
     return () => cancelAnimationFrame(raf);
   }, [hash, policy, isAbout, mobileLayout]);
+
   // True while the scroll story's intro statement is on screen (desktop only).
   const [introActive, setIntroActive] = useState(true);
   const [modalState, setModalState] = useState({
@@ -110,6 +130,10 @@ export function App({ ssr = false }) {
   };
 
   const scrollToPricing = () => {
+    if (!isHome) {
+      window.location.href = '/#pricing';
+      return;
+    }
     const el = document.getElementById('pricing');
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
@@ -126,12 +150,19 @@ export function App({ ssr = false }) {
         onOpenTrial={handleOpenTrial} 
         onOpenDemo={handleOpenDemo}
         onNavigatePricing={scrollToPricing}
-        minimal={!mobileLayout && !policy && !isAbout && introActive}
+        isHome={isHome}
+        minimal={isHome && !mobileLayout && !policy && !isAbout && introActive}
       />
 
       <main className="flex-1">
         {policy ? (
           <LegalPage policy={policy} />
+        ) : SubpageComponent ? (
+          <SubpageComponent
+            page={activePage}
+            onOpenTrial={handleOpenTrial}
+            onOpenDemo={handleOpenDemo}
+          />
         ) : isAbout ? (
           /* About: the brand story — what the logo means, and who builds iVSM */
           <ScrollStory key="about" story={STORIES.about} onOpenTrial={handleOpenTrial} />
@@ -178,7 +209,8 @@ export function App({ ssr = false }) {
       {/* 9. Minimalist Global Footer (Adaptive Black/White Logo, Categorized Columns, Language) */}
       <Footer 
         onOpenTrial={handleOpenTrial} 
-        onOpenDemo={handleOpenDemo} 
+        onOpenDemo={handleOpenDemo}
+        isHome={isHome}
       />
 
       {/* 10. Interactive Conversion Modal */}

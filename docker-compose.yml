@@ -12,14 +12,14 @@ services:
     build:
       context: .
       args:
-        VITE_SITE_URL: ${VITE_SITE_URL:-https://vsm.faberinfinite.com}
-        VITE_APP_URL: ${VITE_APP_URL:-https://app.vsm.faberinfinite.com}
+        VITE_SITE_URL: ${VITE_SITE_URL:-https://ivsm.faberinfinite.com}
+        VITE_APP_URL: ${VITE_APP_URL:-https://app.ivsm.faberinfinite.com}
         VITE_LEADS_URL: ${VITE_LEADS_URL:-}
         VITE_SALES_EMAIL: ${VITE_SALES_EMAIL:-sales@faberinfinite.com}
         VITE_GOOGLE_SITE_VERIFICATION: ${VITE_GOOGLE_SITE_VERIFICATION:-b2i76GTL1BqdeLSQJNQo1jpVWEWRp9HRfuR-pDHpNK0}
         VITE_BING_SITE_VERIFICATION: ${VITE_BING_SITE_VERIFICATION:-}
     restart: unless-stopped
-    # Host-only bind; host nginx proxies vsm.faberinfinite.com here.
+    # Host-only bind; host nginx proxies ivsm.faberinfinite.com here.
     # 3000 = lfd-studio, 3100 = lfdcloud, 3110 = vsm4 app, 3120 = this site.
     ports:
       - "127.0.0.1:3120:80"

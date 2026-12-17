@@ -61,7 +61,7 @@ export const PricingSection = ({ onOpenTrial }) => {
             </h2>
 
             <p className="mt-4 text-base sm:text-lg text-neutral-600 dark:text-neutral-400 font-normal leading-relaxed max-w-xl mx-auto">
-              Choose the right iVSM plan for your team and scale your continuous improvement journey.
+              Choose the right iVSM value stream mapping software plan for your team and scale your continuous improvement journey.
             </p>
 
             {/* Billing Cycle (Monthly / Annual). There is no currency switch: each
@@ -307,7 +307,7 @@ export const PricingSection = ({ onOpenTrial }) => {
               Frequently asked questions
             </h2>
             <p className="text-sm text-neutral-600 dark:text-neutral-400 mt-1.5">
-              Clear answers on Value Stream Mapping, Lean KPIs, exports, pricing, and data privacy.
+              Clear answers on Value Stream Mapping, iVSM software by Faber Infinite, Lean KPIs, exports, pricing, and data privacy.
             </p>
           </div>
 

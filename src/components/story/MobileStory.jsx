@@ -410,11 +410,14 @@ export const MobileStory = ({ onOpenTrial, ssr = false }) => {
             <div className="md:col-span-7 md:order-1 text-center md:text-left">
               <div className="grid">
                 <div style={swap(!flipped)} aria-hidden={flipped}>
+                  <p className="mb-2.5 sm:mb-3 text-[11px] sm:text-xs font-mono uppercase tracking-[0.18em] text-neutral-500 dark:text-neutral-400">
+                    <span className="normal-case">iVSM</span> Value Stream Mapping Platform · By Faber Infinite
+                  </p>
                   <h1 className="text-[2.15rem] sm:text-5xl font-extrabold tracking-[-0.035em] leading-[1.08] text-black dark:text-white">
-                    Value Stream Mapping Platform for Manufacturing
+                    Value Stream Mapping Software for Manufacturing
                   </h1>
                   <p className="mt-4 sm:mt-5 text-base sm:text-lg text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-xl mx-auto md:mx-0">
-                    AI-enabled VSM software to build current and future state value stream maps, find bottlenecks, and prioritize improvements.
+                    AI-powered value stream mapping software from Faber Infinite. Build current and future state value stream maps, spot bottlenecks, and prioritize improvements.
                   </p>
                 </div>
                 <div style={swap(flipped)} aria-hidden={!flipped}>

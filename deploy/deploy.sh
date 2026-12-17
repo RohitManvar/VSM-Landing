@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ─────────────────────────────────────────────────────────────────────────────
-# Deploy / redeploy vsm.faberinfinite.com (iVSM landing page) on the VPS.
+# Deploy / redeploy ivsm.faberinfinite.com (iVSM landing page) on the VPS.
 #
 # Invoked by GitHub Actions over SSH:   bash /root/apps/vsm-landing/deploy/deploy.sh
 # Idempotent: pulls the latest `production` branch, rebuilds, restarts.

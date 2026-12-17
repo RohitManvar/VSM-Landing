@@ -1,12 +1,12 @@
 // Where the iVSM web app lives. Set VITE_APP_URL at build time for production
-// (e.g. VITE_APP_URL=https://app.vsm.faberinfinite.com); dev falls back to the local app.
+// (e.g. VITE_APP_URL=https://app.ivsm.faberinfinite.com); dev falls back to the local app.
 const DEFAULT_APP_URL =
   import.meta.env.PROD || typeof window === 'undefined'
-    ? 'https://app.vsm.faberinfinite.com'
+    ? 'https://app.ivsm.faberinfinite.com'
     : 'http://127.0.0.1:3011';
 const DEFAULT_SITE_URL =
   import.meta.env.PROD || typeof window === 'undefined'
-    ? 'https://vsm.faberinfinite.com'
+    ? 'https://ivsm.faberinfinite.com'
     : 'http://127.0.0.1:3120';
 
 export const APP_URL = (import.meta.env.VITE_APP_URL || DEFAULT_APP_URL).replace(/\/+$/, '');

@@ -1,4 +1,5 @@
 import { APP_LOGIN_URL } from '../config/app';
+import { SUBPAGES } from '../config/pages';
 import React, { useState, useRef, useEffect } from 'react';
 import { Menu, X, ArrowUpRight, Sun, Moon, Check, ChevronRight } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
@@ -66,7 +67,7 @@ const NAV_PREVIEWS = {
   }
 };
 
-function NavPreview({ id, onGo }) {
+function NavPreview({ id, onGo, homeHash }) {
   const p = NAV_PREVIEWS[id];
   return (
     <div className="w-[420px] rounded-2xl p-5 border border-neutral-200/90 dark:border-neutral-800/90 bg-white/95 dark:bg-[#181818]/95 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.12)] dark:shadow-[0_25px_60px_rgba(0,0,0,0.6)] text-left">
@@ -116,7 +117,7 @@ function NavPreview({ id, onGo }) {
       )}
 
       <a
-        href={`#${id}`}
+        href={homeHash(id)}
         onClick={onGo}
         className={`mt-3 flex items-center justify-between text-xs font-semibold ${p.link} hover:underline`}
       >
@@ -140,11 +141,12 @@ const FEATURE_MENU = [
   'Teams & Organizations'
 ];
 
-export const Navbar = ({ onOpenTrial, onOpenDemo, onNavigatePricing, minimal = false }) => {
+export const Navbar = ({ onOpenTrial, onOpenDemo, onNavigatePricing, isHome = true, minimal = false }) => {
   const { theme, toggleTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState(null);
   const dropdownTimeoutRef = useRef(null);
+  const homeHash = (id) => (isHome ? `#${id}` : `/#${id}`);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -160,6 +162,7 @@ export const Navbar = ({ onOpenTrial, onOpenDemo, onNavigatePricing, minimal = f
   const goToSection = (id) => () => {
     setActiveDropdown(null);
     setMobileMenuOpen(false);
+    if (!isHome) return;
     window.dispatchEvent(new CustomEvent('vsm:goto', { detail: id }));
   };
 
@@ -211,7 +214,7 @@ export const Navbar = ({ onOpenTrial, onOpenDemo, onNavigatePricing, minimal = f
             onMouseLeave={handleMouseLeave}
           >
             <a
-              href="#csm" onClick={goToSection('csm')}
+              href={homeHash('csm')} onClick={goToSection('csm')}
               aria-haspopup="true"
               aria-expanded={activeDropdown === 'csm'}
               className={`transition-all duration-150 cursor-pointer block ${
@@ -230,7 +233,7 @@ export const Navbar = ({ onOpenTrial, onOpenDemo, onNavigatePricing, minimal = f
                 onMouseEnter={() => handleMouseEnter('csm')}
                 onMouseLeave={handleMouseLeave}
               >
-                <NavPreview id="csm" onGo={goToSection('csm')} />
+                <NavPreview id="csm" onGo={goToSection('csm')} homeHash={homeHash} />
               </div>
             )}
           </div>
@@ -244,7 +247,7 @@ export const Navbar = ({ onOpenTrial, onOpenDemo, onNavigatePricing, minimal = f
             onMouseLeave={handleMouseLeave}
           >
             <a
-              href="#smart-improve" onClick={goToSection('smart-improve')}
+              href={homeHash('smart-improve')} onClick={goToSection('smart-improve')}
               className={`transition-all duration-150 cursor-pointer block ${
                 activeDropdown === 'smart-improve' 
                   ? 'px-3 py-1 rounded-full bg-neutral-100 dark:bg-neutral-800 text-black dark:text-white font-medium' 
@@ -261,7 +264,7 @@ export const Navbar = ({ onOpenTrial, onOpenDemo, onNavigatePricing, minimal = f
                 onMouseEnter={() => handleMouseEnter('smart-improve')}
                 onMouseLeave={handleMouseLeave}
               >
-                <NavPreview id="smart-improve" onGo={goToSection('smart-improve')} />
+                <NavPreview id="smart-improve" onGo={goToSection('smart-improve')} homeHash={homeHash} />
               </div>
             )}
           </div>
@@ -275,7 +278,7 @@ export const Navbar = ({ onOpenTrial, onOpenDemo, onNavigatePricing, minimal = f
             onMouseLeave={handleMouseLeave}
           >
             <a
-              href="#fsm" onClick={goToSection('fsm')}
+              href={homeHash('fsm')} onClick={goToSection('fsm')}
               className={`transition-all duration-150 cursor-pointer block ${
                 activeDropdown === 'fsm' 
                   ? 'px-3 py-1 rounded-full bg-neutral-100 dark:bg-neutral-800 text-black dark:text-white font-medium' 
@@ -292,7 +295,7 @@ export const Navbar = ({ onOpenTrial, onOpenDemo, onNavigatePricing, minimal = f
                 onMouseEnter={() => handleMouseEnter('fsm')}
                 onMouseLeave={handleMouseLeave}
               >
-                <NavPreview id="fsm" onGo={goToSection('fsm')} />
+                <NavPreview id="fsm" onGo={goToSection('fsm')} homeHash={homeHash} />
               </div>
             )}
           </div>
@@ -306,7 +309,7 @@ export const Navbar = ({ onOpenTrial, onOpenDemo, onNavigatePricing, minimal = f
             onMouseLeave={handleMouseLeave}
           >
             <a
-              href="#features"
+              href={homeHash('features')}
               onClick={goToSection('features')}
               className={`transition-all duration-150 cursor-pointer block ${
                 activeDropdown === 'features' 
@@ -334,7 +337,7 @@ export const Navbar = ({ onOpenTrial, onOpenDemo, onNavigatePricing, minimal = f
                         {column.map((label) => (
                           <a
                             key={label}
-                            href="#features"
+                            href={homeHash('features')}
                             onClick={goToSection('features')}
                             className="block whitespace-nowrap px-2.5 py-1.5 rounded-lg text-neutral-800 dark:text-neutral-200 hover:text-black dark:hover:text-white hover:bg-neutral-100/80 dark:hover:bg-neutral-800/80 transition-colors"
                           >
@@ -359,7 +362,7 @@ export const Navbar = ({ onOpenTrial, onOpenDemo, onNavigatePricing, minimal = f
             onMouseLeave={handleMouseLeave}
           >
             <a
-              href="#why-vsm"
+              href={homeHash('why-vsm')}
               aria-haspopup="true"
               aria-expanded={activeDropdown === 'learn'}
               className={`transition-all duration-150 cursor-pointer block ${
@@ -377,24 +380,34 @@ export const Navbar = ({ onOpenTrial, onOpenDemo, onNavigatePricing, minimal = f
                 onMouseEnter={() => handleMouseEnter('learn')}
                 onMouseLeave={handleMouseLeave}
               >
-                <div className="w-[220px] rounded-2xl p-2.5 border border-neutral-200/90 dark:border-neutral-800/90 bg-white/95 dark:bg-[#1A1A1A]/95 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.12)] dark:shadow-[0_25px_60px_rgba(0,0,0,0.6)] text-left">
+                <div className="w-[260px] rounded-2xl p-2.5 border border-neutral-200/90 dark:border-neutral-800/90 bg-white/95 dark:bg-[#1A1A1A]/95 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.12)] dark:shadow-[0_25px_60px_rgba(0,0,0,0.6)] text-left">
                   <div className="space-y-0.5 text-[13px] font-sans">
                     <a 
-                      href="#why-vsm" 
+                      href={homeHash('why-vsm')} 
                       onClick={() => setActiveDropdown(null)}
                       className="block px-3 py-1.5 rounded-lg text-neutral-800 dark:text-neutral-200 hover:text-black dark:hover:text-white hover:bg-neutral-100/80 dark:hover:bg-neutral-800/80 transition-colors"
                     >
                       Why Value Stream Mapping
                     </a>
+                    {SUBPAGES.map((sp) => (
+                      <a
+                        key={sp.path}
+                        href={sp.path}
+                        onClick={() => setActiveDropdown(null)}
+                        className="block px-3 py-1.5 rounded-lg text-neutral-800 dark:text-neutral-200 hover:text-black dark:hover:text-white hover:bg-neutral-100/80 dark:hover:bg-neutral-800/80 transition-colors"
+                      >
+                        {sp.breadcrumbLabel}
+                      </a>
+                    ))}
                     <a 
-                      href="#security" 
+                      href={homeHash('security')} 
                       onClick={() => setActiveDropdown(null)}
                       className="block px-3 py-1.5 rounded-lg text-neutral-800 dark:text-neutral-200 hover:text-black dark:hover:text-white hover:bg-neutral-100/80 dark:hover:bg-neutral-800/80 transition-colors"
                     >
                       Security &amp; Data Control
                     </a>
                     <a 
-                      href="#faq" 
+                      href={homeHash('faq')} 
                       onClick={() => setActiveDropdown(null)}
                       className="flex items-center justify-between px-3 py-1.5 rounded-lg text-neutral-800 dark:text-neutral-200 hover:text-black dark:hover:text-white hover:bg-neutral-100/80 dark:hover:bg-neutral-800/80 transition-colors group"
                     >
@@ -411,8 +424,9 @@ export const Navbar = ({ onOpenTrial, onOpenDemo, onNavigatePricing, minimal = f
           {/* ITEM 6: PRICING - DIRECT LINK                                 */}
           {/* ------------------------------------------------------------- */}
           <a 
-            href="#pricing" 
+            href={homeHash('pricing')} 
             onClick={(e) => {
+              if (!isHome) return;
               if (onNavigatePricing) {
                 e.preventDefault();
                 onNavigatePricing();
@@ -506,28 +520,26 @@ export const Navbar = ({ onOpenTrial, onOpenDemo, onNavigatePricing, minimal = f
       >
         <div className="space-y-1 text-[15px] font-sans text-neutral-800 dark:text-neutral-200">
           {[
-            { href: '#csm', label: 'Current State Map', onClick: goToSection('csm') },
-            { href: '#smart-improve', label: 'Smart Improve (FSPlanner)', onClick: goToSection('smart-improve') },
-            { href: '#fsm', label: 'Future State Map', onClick: goToSection('fsm') },
-            { href: '#features', label: 'Features', onClick: goToSection('features') },
-            { href: '#why-vsm', label: 'Why VSM', onClick: () => setMobileMenuOpen(false) },
+            { href: homeHash('csm'), label: 'Current State Map', onClick: goToSection('csm') },
+            { href: homeHash('smart-improve'), label: 'Smart Improve (FSPlanner)', onClick: goToSection('smart-improve') },
+            { href: homeHash('fsm'), label: 'Future State Map', onClick: goToSection('fsm') },
+            { href: homeHash('features'), label: 'Features', onClick: goToSection('features') },
+            { href: homeHash('why-vsm'), label: 'Why VSM', onClick: () => setMobileMenuOpen(false) },
+            ...SUBPAGES.map((sp) => ({
+              href: sp.path,
+              label: sp.navLabel,
+              onClick: () => setMobileMenuOpen(false),
+            })),
             {
-              href: '#product-showcase',
-              label: 'Learn',
+              href: homeHash('pricing'),
+              label: 'Pricing',
               onClick: (e) => {
                 setMobileMenuOpen(false);
-                if (!document.getElementById('product-showcase')) {
+                if (!isHome) return;
+                if (onNavigatePricing) {
                   e.preventDefault();
-                  goToSection('csm')();
+                  onNavigatePricing();
                 }
-              }
-            },
-            {
-              href: '#pricing',
-              label: 'Pricing',
-              onClick: () => {
-                setMobileMenuOpen(false);
-                if (onNavigatePricing) onNavigatePricing();
               }
             }
           ].map((item, idx) => (

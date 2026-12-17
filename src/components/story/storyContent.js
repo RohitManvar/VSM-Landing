@@ -29,7 +29,7 @@ export const STAGES = { HERO: 0 };
 // Intro before the hero: a big statement with the logo in front of it as clear glass.
 // It lives at negative timeline positions (-INTRO_LENGTH .. 0), so every stage above keeps its number.
 export const INTRO_LENGTH = 1;
-export const INTRO_SENTENCE = 'iVSM is the smarter way to map, analyze and improve every value stream.';
+export const INTRO_SENTENCE = 'iVSM by Faber Infinite is the smarter way to map, analyze and improve every value stream.';
 
 // 0 while the intro holds, 1 once the glass logo has become the black hero logo.
 // Stories without an intro are always fully "morphed".

@@ -49,7 +49,7 @@ export const MAP_STEP_SCREENS = {
     hint: 'Enter the process data once. The map draws itself.',
     // Screen recording of this flow (public/assets/video/). null until the clip is added.
     video: null,
-    alt: 'Current state value stream map of the GR-24 transmission gear line in iVSM'
+    alt: 'Current state value stream map of the GR-24 transmission gear line in iVSM value stream mapping software'
   },
   improve: {
     src: '/assets/vsm4-gr24-fsplanner.webp',
@@ -61,7 +61,7 @@ export const MAP_STEP_SCREENS = {
     hint: 'Smart Improve flags the bottleneck. Apply it in one click.',
     // Screen recording of this flow (public/assets/video/). null until the clip is added.
     video: null,
-    alt: 'iVSM Future State Planner showing AI Smart Improve bottleneck recommendations for the GR-24 line'
+    alt: 'iVSM value stream mapping software Future State Planner showing AI Smart Improve bottleneck recommendations for the GR-24 line'
   },
   fsm: {
     src: '/assets/vsm4-gr24-fsm.webp',
