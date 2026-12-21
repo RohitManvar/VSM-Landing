@@ -14,16 +14,6 @@ export const ThemeProvider = ({ children }) => {
     return stored === 'dark' ? 'dark' : 'light';
   });
 
-  const updateFavicon = (themeMode) => {
-    if (typeof document === 'undefined') return;
-    try {
-      const favicon = document.getElementById('app-favicon') || document.querySelector("link[rel*='icon']");
-      if (favicon) {
-        favicon.href = themeMode === 'dark' ? '/assets/vsm-icon-white.png' : '/assets/vsm-icon-black.png';
-      }
-    } catch (e) {}
-  };
-
   const applyTheme = (newTheme) => {
     const root = document.documentElement;
     document
@@ -34,13 +24,11 @@ export const ThemeProvider = ({ children }) => {
       root.classList.remove('light');
       root.style.colorScheme = 'dark';
       document.body.style.backgroundColor = '#0D0D0D';
-      updateFavicon('dark');
     } else {
       root.classList.remove('dark');
       root.classList.add('light');
       root.style.colorScheme = 'light';
       document.body.style.backgroundColor = '#FFFFFF';
-      updateFavicon('light');
     }
   };
 

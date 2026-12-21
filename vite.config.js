@@ -15,7 +15,7 @@ function buildNotFoundHtml(base) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Page Not Found | iVSM</title>
     <meta name="robots" content="noindex, nofollow" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
     <style>
       body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #fff; color: #111; display: grid; place-items: center; min-height: 100vh; padding: 24px; text-align: center; }
       main { max-width: 440px; }
