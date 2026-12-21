@@ -62,14 +62,15 @@ export const VsmLogo = ({
 };
 
 export const VsmMarkSvg = ({ className = 'w-44 h-44 sm:w-52 sm:h-52 text-black dark:text-white' }) => (
-  <svg viewBox="0 0 72 72" fill="none" aria-hidden="true" className={className}>
-    <g stroke="currentColor" strokeWidth="5.2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="38" cy="20" r="8" />
-      <circle cx="21" cy="40" r="8" />
-      <circle cx="51" cy="52" r="8" />
-      <path d="M31 23 C 26 27, 24 32, 23 33" />
-      <path d="M26 46 C 33 50, 42 52, 44 52" />
-      <path d="M49 45 C 47 37, 44 29, 43 27" />
+  // Traced from /assets/vsm-icon-black.png (same shape as public/favicon.svg)
+  <svg viewBox="-5.7 -10.2 88 88" fill="none" aria-hidden="true" className={className}>
+    <g stroke="currentColor" strokeWidth="6" strokeLinecap="round">
+      <path d="M36 24C32 27.5 30 29.4 27.5 31.5" />
+      <path d="M53 23.7C56.5 26.8 58 30 58 40" />
+      <path d="M27.5 43.8C34 49.5 39 51 47 51" />
+      <circle cx="43.5" cy="15.4" r="9.25" strokeWidth="6.5" />
+      <circle cx="18.5" cy="39.4" r="9.25" strokeWidth="6.5" />
+      <circle cx="58.1" cy="52.2" r="9.25" strokeWidth="6.5" />
     </g>
   </svg>
 );

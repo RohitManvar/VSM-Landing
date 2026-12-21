@@ -17,11 +17,23 @@
     <meta name="theme-color" content="#FFFFFF" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <script>
+      // Hold the big intro line until its font is in (1.2s at most), so it doesn't reflow.
+      (function() {
+        var root = document.documentElement;
+        var done = function() { root.classList.remove('fonts-pending'); };
+        root.classList.add('fonts-pending');
+        setTimeout(done, 1200);
+        window.__fontsCssLoaded = function() {
+          try { document.fonts.load('800 48px Geist').then(done, done); } catch (e) { done(); }
+        };
+      })();
+    </script>
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap"
       media="print"
-      onload="this.media='all'"
+      onload="this.media='all';window.__fontsCssLoaded&&window.__fontsCssLoaded()"
     />
     <noscript>
       <link

@@ -77,3 +77,9 @@
   from { transform: scale(0); }
   to { transform: scale(1); }
 }
+
+/* Intro load: the statement waits for its font, and small captions ease in. */
+.vsm-intro-text { transition: opacity 200ms ease; }
+.fonts-pending .vsm-intro-text { opacity: 0; }
+@keyframes vsmSoftIn { from { opacity: 0; } }
+.vsm-soft-in { animation: vsmSoftIn 600ms ease both; }

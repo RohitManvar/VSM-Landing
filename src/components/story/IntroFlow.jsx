@@ -237,11 +237,11 @@ export function IntroFlow({ visible }) {
       ))}
 
       {/* Quiet captions under each side */}
-      <div className="hidden sm:block absolute left-[7%] top-[52%] text-[12px] text-neutral-500 dark:text-neutral-400">
+      <div className="vsm-soft-in hidden sm:block absolute left-[7%] top-[52%] text-[12px] text-neutral-500 dark:text-neutral-400">
         <span className="font-semibold text-neutral-700 dark:text-neutral-300">The old way</span> · paper, whiteboards,
         drag-and-drop shapes
       </div>
-      <div className="hidden sm:block absolute right-[5%] top-[52%] text-[12px] text-neutral-500 dark:text-neutral-400 text-right">
+      <div className="vsm-soft-in hidden sm:block absolute right-[5%] top-[52%] text-[12px] text-neutral-500 dark:text-neutral-400 text-right">
         <span className="font-semibold text-neutral-700 dark:text-neutral-300">iVSM</span> · calculated, connected,
         AI-powered
       </div>

@@ -768,6 +768,7 @@ function Logo({ story, timeRef, dark, cardSlotsRef, flipApiRef, onFlipChange }) 
   );
 }
 
+// Keep the text layout in sync with IntroPlaceholder.jsx (what shows before this loads).
 // The intro statement, drawn into the 3D scene (not HTML) so the glass logo can refract it.
 // It's painted with the page's own font onto a full-screen plane behind the logo.
 const BACKDROP_Z = -1;
@@ -971,7 +972,17 @@ export const HeroLogoScene = React.memo(function HeroLogoScene({ dark, active = 
   );
 });
 
-export const LogoScene = React.memo(function LogoScene({ story, timeRef, dark, active, cardSlotsRef, flipApiRef, onFlipChange }) {
+// Tells the page once the scene is really on screen (the first frames compile shaders).
+function ReadySignal({ onReady }) {
+  const frames = useRef(0);
+  useFrame(() => {
+    frames.current += 1;
+    if (frames.current === 3) onReady?.();
+  });
+  return null;
+}
+
+export const LogoScene = React.memo(function LogoScene({ story, timeRef, dark, active, cardSlotsRef, flipApiRef, onFlipChange, onReady }) {
   return (
     <Canvas
       dpr={[1, 2]}
@@ -980,6 +991,7 @@ export const LogoScene = React.memo(function LogoScene({ story, timeRef, dark, a
       gl={{ alpha: true, antialias: true }}
       style={{ position: 'absolute', inset: 0 }}
     >
+      <ReadySignal onReady={onReady} />
       {story.intro && (
         <>
           <FlowingGlassEnvironment timeRef={timeRef} />

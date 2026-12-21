@@ -2,7 +2,6 @@ import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 
 import { ArrowUpRight, ArrowDown, ChevronDown, Rotate3d, Table2, Layers, Sparkles, Workflow, FileText, Users } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { COMPANY_URL } from '../../config/app';
-import { VsmMarkSvg } from '../VsmLogo';
 import {
   INTRO_SENTENCE,
   MEANING_ONE,
@@ -13,6 +12,7 @@ import {
   clamp01,
   explodeAmount,
   heroLogoAnchor,
+  introMorph,
   fsmAmount,
   improveAmount,
   mapVisibility,
@@ -24,6 +24,7 @@ import {
 } from './storyContent';
 import { LEAD_TIME_REDUCTION, MAP_STEP_COPY, MAP_STEP_SCREENS, SCREEN_FOCUS, VSM_EXAMPLE } from './vsmExample';
 import { IntroFlow } from './IntroFlow';
+import { IntroPlaceholder } from './IntroPlaceholder';
 
 // three.js is heavy; load it after the text so the hero paints immediately.
 const LogoScene = lazy(() => import('./LogoScene'));
@@ -520,6 +521,15 @@ function MapPanel({ t, step, stepKey, index, finding = 0, onFinding }) {
 export const ScrollStory = ({ story = STORIES.landing, onOpenTrial, onIntroChange }) => {
   const { theme } = useTheme();
   const [mounted, setMounted] = useState(false);
+  // The 3D scene fades in over the HTML intro once it has drawn, so nothing jumps on load.
+  const [sceneReady, setSceneReady] = useState(false);
+  const [sceneShown, setSceneShown] = useState(false);
+  const onSceneReady = useCallback(() => setSceneReady(true), []);
+  useEffect(() => {
+    if (!sceneReady) return undefined;
+    const timer = setTimeout(() => setSceneShown(true), 4000); // backstop if transitionend never fires
+    return () => clearTimeout(timer);
+  }, [sceneReady]);
   const sectionRef = useRef(null);
   const cardSlotsRef = useRef([]);
   const stageRef = useRef(null);
@@ -793,29 +803,28 @@ export const ScrollStory = ({ story = STORIES.landing, onOpenTrial, onIntroChang
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.035),transparent_60%)] dark:bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.05),transparent_60%)]" />
 
         {/* 3D logo */}
+        {story.intro && !sceneShown && <IntroPlaceholder opacity={1 - introMorph(t, story)} hiddenFromReaders />}
         {mounted && (
-          <Suspense
-            fallback={
-              story.intro ? (
-                <div className="absolute inset-0 flex flex-col items-center justify-center px-8 text-center pointer-events-none">
-                  <VsmMarkSvg className="w-36 h-36 text-black dark:text-white mb-6 opacity-80" />
-                  <p className="max-w-3xl text-3xl xl:text-5xl font-extrabold tracking-[-0.035em] leading-[1.08] text-black dark:text-white">
-                    {INTRO_SENTENCE}
-                  </p>
-                </div>
-              ) : null
-            }
+          <div
+            className="absolute inset-0"
+            style={{ opacity: sceneReady ? 1 : 0, transition: 'opacity 600ms ease' }}
+            onTransitionEnd={(ev) => {
+              if (ev.target === ev.currentTarget && ev.propertyName === 'opacity') setSceneShown(true);
+            }}
           >
-            <LogoScene
-              story={story}
-              timeRef={timeRef}
-              dark={theme === 'dark'}
-              active={active}
-              cardSlotsRef={cardSlotsRef}
-              flipApiRef={flipApiRef}
-              onFlipChange={setFlipped}
-            />
-          </Suspense>
+            <Suspense fallback={null}>
+              <LogoScene
+                story={story}
+                timeRef={timeRef}
+                dark={theme === 'dark'}
+                active={active}
+                cardSlotsRef={cardSlotsRef}
+                flipApiRef={flipApiRef}
+                onFlipChange={setFlipped}
+                onReady={onSceneReady}
+              />
+            </Suspense>
+          </div>
         )}
 
         {/* ---------- Text overlay ---------- */}
@@ -856,7 +865,7 @@ export const ScrollStory = ({ story = STORIES.landing, onOpenTrial, onIntroChang
             className="absolute bottom-3 lg:bottom-7 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 text-xs font-medium text-neutral-500 dark:text-neutral-400 cursor-pointer"
             style={{ opacity: 1 - smooth(t / 0.4), pointerEvents: t < 0.3 ? 'auto' : 'none' }}
           >
-            <span>Scroll to explore</span>
+            <span className="vsm-soft-in">Scroll to explore</span>
             <ChevronDown className="w-4 h-4 animate-bounce" />
           </button>
         </div>

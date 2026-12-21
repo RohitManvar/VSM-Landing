@@ -17,7 +17,8 @@ import {
 import { useTheme } from '../../context/ThemeContext';
 import { COMPANY_URL } from '../../config/app';
 import { VsmMarkSvg } from '../VsmLogo';
-import { INTRO_SENTENCE, STORY_FEATURES, smooth } from './storyContent';
+import { STORY_FEATURES, smooth } from './storyContent';
+import { IntroPlaceholder } from './IntroPlaceholder';
 import { LEAD_TIME_REDUCTION, MAP_STEP_COPY, MAP_STEP_SCREENS, SCREEN_FOCUS, VSM_EXAMPLE } from './vsmExample';
 
 const HeroLogoScene = lazy(() =>
@@ -385,13 +386,10 @@ export const MobileStory = ({ onOpenTrial, ssr = false }) => {
     <>
       {ssr && (
         <section
-          className="hidden lg:flex flex-col items-center justify-center min-h-[calc(100vh-60px)] px-8 text-center bg-white dark:bg-[#0D0D0D] text-black dark:text-white"
+          className="hidden lg:block relative h-[calc(100vh-60px)]"
           aria-label="iVSM introduction"
         >
-          <VsmMarkSvg className="w-40 h-40 text-black dark:text-white mb-6" />
-          <p className="max-w-3xl text-4xl xl:text-5xl font-extrabold tracking-[-0.035em] leading-[1.08] text-black dark:text-white">
-            {INTRO_SENTENCE}
-          </p>
+          <IntroPlaceholder />
         </section>
       )}
 
